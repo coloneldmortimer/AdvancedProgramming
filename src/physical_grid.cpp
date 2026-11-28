@@ -42,19 +42,22 @@ nx(nx), ny(ny) {
 // COORDINATE CONVERSIONS
 
 std::size_t Grid::flatToIndex(std::size_t i, std::size_t j) const {
+	if (i >= nx || j >= ny) {
+        throw std::out_of_range("Flat coordinates out of range");
+    }
 	return j*nx + i;
 }
 
 std::size_t Grid::sparseToIndex(std::size_t i, std::size_t j) const {
 	if (i == 0 || i >= (nx-1) || j == 0 || j >= (ny-1)) {
-        throw std::out_of_range("Error: sparse coordinates out of range");
+        throw std::out_of_range("Sparse coordinates out of range");
     }
 	return (j-1)*(nx-2) + (i-1);
 }
 
 std::size_t Grid::coordinatesToIndex(double x, double y) const {
 	if (x < 0 || x > L_X || y < 0 || y > L_Y) {
-        throw std::out_of_range("Error: Coordinates out of range");
+        throw std::out_of_range("Coordinates out of range");
     }
 	if (!(std::isfinite(x)) || !(std::isfinite(y))) {
     	throw std::invalid_argument("Coordinates must be finite");
@@ -69,7 +72,7 @@ std::size_t Grid::coordinatesToIndex(double x, double y) const {
 
 std::pair<double, double> Grid::flatToCoordinates(std::size_t i, std::size_t j) const {
 	if (i >= nx || j >= ny) {
-        throw std::out_of_range("Error: Flat coordinates out of range");
+        throw std::out_of_range("Flat coordinates out of range");
     }
 	double x = L_X * ((double) i / (nx-1));
 	double y = L_Y * ((double) j / (ny-1));
@@ -148,7 +151,7 @@ void Grid::printMatrix() const {
 void Grid::generateCSV() const {
 	std::cout << "Creating/opening the CSV file..." << std::endl;
 
-    std::ofstream csvFile("../output/panelTemperature.csv");
+    std::ofstream csvFile("output/panelTemperature.csv");
 	if (!csvFile) {
         throw std::runtime_error("Unable to create/open CSV file");
     } else {
