@@ -56,6 +56,9 @@ public:
 	// Method for printing the vector in matrix form
 	void printMatrix();
 
+	// Method to generate a CSV file with matrix data
+	void generateCSV();
+
 
 
 	// Method that returns the minimum temperature (and its index) of the solar panel grid
