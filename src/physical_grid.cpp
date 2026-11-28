@@ -12,16 +12,22 @@
 
 // CONSTRUCTOR
 
-Grid::Grid (unsigned int nx, unsigned int ny):
-nx(nx), ny(ny), len(nx*ny), data(nx*ny, 0) {
-	if (!(nx >= 3 && ny >= 3)){
-		throw std::invalid_argument("Number of points in rows and columns must be greater or equal to 3!");
+Grid::Grid (std::size_t nx, std::size_t ny):
+nx(nx), ny(ny) {	
+	if (!(nx >= 3 && ny >= 3)) {
+		throw std::invalid_argument("Grid dimention must be at least 3x3");
 	}
+	
+    if (nx > std::numeric_limits<std::size_t>::max() / ny) {
+        throw std::overflow_error("Grid dimensions are too large");
+    }
+
+    data = std::vector<double>(nx * ny, 0);
 
 	// Initialization of the boundary points
-	for(unsigned int j = 0; j < ny; ++j){
+	for(std::size_t j = 0; j < ny; ++j){
 		if(j == 0 || j == (ny-1)){
-			for(unsigned int i = 0; i < nx; ++i){
+			for(std::size_t i = 0; i < nx; ++i){
 				data[flatToIndex(i,j)] = T_AMB;
 			}
 		} else {
@@ -35,39 +41,58 @@ nx(nx), ny(ny), len(nx*ny), data(nx*ny, 0) {
 
 // COORDINATE CONVERSIONS
 
-unsigned int Grid::flatToIndex(unsigned int i, unsigned int j) const {
+std::size_t Grid::flatToIndex(std::size_t i, std::size_t j) const {
 	return j*nx + i;
 }
 
-unsigned int Grid::sparseToIndex(unsigned int i, unsigned int j) const {
+std::size_t Grid::sparseToIndex(std::size_t i, std::size_t j) const {
+	if (i == 0 || i >= (nx-1) || j == 0 || j >= (ny-1)) {
+        throw std::out_of_range("Error: sparse coordinates out of range");
+    }
 	return (j-1)*(nx-2) + (i-1);
 }
 
-unsigned int Grid::coordinatesToIndex(double x, double y) const {
-	return this->flatToIndex(std::round(x), std::round(y));
+std::size_t Grid::coordinatesToIndex(double x, double y) const {
+	if (x < 0 || x > L_X || y < 0 || y > L_Y) {
+        throw std::out_of_range("Error: Coordinates out of range");
+    }
+	if (!(std::isfinite(x)) || !(std::isfinite(y))) {
+    	throw std::invalid_argument("Coordinates must be finite");
+	}
+
+    std::size_t i = std::round(x * (nx - 1) / L_X);
+    std::size_t j = std::round(y * (ny - 1) / L_Y);
+
+    return flatToIndex(i, j);
 }
 
 
-std::pair<double, double> Grid::flatToCoordinates(unsigned int i, unsigned int j) const {
+std::pair<double, double> Grid::flatToCoordinates(std::size_t i, std::size_t j) const {
+	if (i >= nx || j >= ny) {
+        throw std::out_of_range("Error: Flat coordinates out of range");
+    }
 	double x = L_X * ((double) i / (nx-1));
 	double y = L_Y * ((double) j / (ny-1));
 
 	return std::make_pair(x, y);
 }
 
-std::pair<unsigned int, unsigned int> Grid::indexToFlat(unsigned int index) const {
-	unsigned int i = index / ny;
-	unsigned int j = index % ny;
+std::pair<std::size_t, std::size_t> Grid::indexToFlat(std::size_t index) const {
+    if (index >= data.size()) {
+        throw std::out_of_range("Index out of range");
+    }
 
-	return std::make_pair(i, j);
+    std::size_t i = index % nx;
+    std::size_t j = index / nx;
+
+    return std::make_pair(i, j);
 }
 
-std::pair<double, double> Grid::indexToCoordinates(unsigned int index) const {
-	std::pair<unsigned int, unsigned int> flat_coordinates = this->indexToFlat(index);
-	double x = L_X * ((double) flat_coordinates.first / (nx-1));
-	double y = L_Y * ((double) flat_coordinates.second / (ny-1));
+std::pair<double, double> Grid::indexToCoordinates(std::size_t index) const {
+	std::pair<std::size_t, std::size_t> flat_coordinates = this->indexToFlat(index);
+	std::pair<double, double> coordinates = flatToCoordinates(flat_coordinates.first, flat_coordinates.second);
 
-	return std::make_pair(x, y);
+	return std::make_pair(coordinates.first, coordinates.second);
 }
 
 
@@ -75,88 +100,92 @@ std::pair<double, double> Grid::indexToCoordinates(unsigned int index) const {
 
 // GENERAL METHODS
 
-int Grid::getIndex (unsigned int x, unsigned int y) {
+std::size_t Grid::getIndex (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
-		std::cerr << "Error: Coordinates exceeding grid limits!" <<std::endl;
-		return -1;
+		throw std::out_of_range("Coordinates out of range");
 	}
+
 	return flatToIndex(x,y);
 }
 
-double Grid::getValue (unsigned int x, unsigned int y) {
+double Grid::getValue (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
-		std::cerr << "Error: Coordinates exceeding grid limits!" <<std::endl;
-		return -1.0;
-	} else {
-		return data[flatToIndex(x,y)];
+		throw std::out_of_range("Coordinates out of range");
 	}
+
+	return data[flatToIndex(x,y)];
 }
 
-void Grid::setValue(unsigned int x, unsigned int y, double value) {
+void Grid::setValue(std::size_t x, std::size_t y, double value) {
     if (x >= nx || y >= ny) {
-        throw std::out_of_range("Invalid grid coordinates");
+        throw std::out_of_range("Coordinates out of range");
     }
+	if (!std::isfinite(value)) {
+    	throw std::invalid_argument("Temperature must be finite");
+	}
 
     data[flatToIndex(x,y)] = value;
 }
 
-int Grid::getTotRows() {
-	return ny;
-}
+std::size_t Grid::getTotColumns() const {
+	return(nx);
+};
 
-int Grid::getTotColumns() {
-	return nx;
-}
+std::size_t Grid::getTotRows() const {
+	return(ny);
+};
 
-void Grid::printMatrix() {
-	std::cout << "Grid matrix: " << std::endl;
-	for(unsigned int j = 0; j < ny; ++j){
-		for(unsigned int i = 0; i < nx; ++i){
+void Grid::printMatrix() const {
+	std::cout << "Grid matrix:\n";
+	for(std::size_t j = 0; j < ny; ++j){
+		for(std::size_t i = 0; i < nx; ++i){
 			std::cout << std::setw(8) << data[flatToIndex(i,j)];
 		}
 		std::cout << std::endl;
 	}
 }
 
-void Grid::generateCSV(){
-	std::cout << "Creating/opening the CSV file...\n";
+void Grid::generateCSV() const {
+	std::cout << "Creating/opening the CSV file..." << std::endl;
 
     std::ofstream csvFile("../output/panelTemperature.csv");
 	if (!csvFile) {
-        std::cerr << "Error: impossible to create/open the CSV file." << std::endl;
+        throw std::runtime_error("Unable to create/open CSV file");
     } else {
-		std::cout << "File created/opened with success.\n";
+		std::cout << "File created/opened with success." << std::endl;
 	}
 
-    if (csvFile.is_open()) {
-		std::setprecision(std::numeric_limits<double>::max_digits10);
+	csvFile << 	std::setprecision(std::numeric_limits<double>::max_digits10);
 
-        csvFile << "x,y,temperature\n";
+    csvFile << "x,y,temperature\n";
 
-        for (int j = 0; j < ny; ++j) {
-            for (int i = 0; i < nx; ++i) {
-                csvFile << i << "," << j << "," << this->data[this->flatToIndex(i,j)] << '\n';
-            }
+    for (std::size_t j = 0; j < ny; ++j) {
+        for (std::size_t i = 0; i < nx; ++i) {
+			std::pair<double, double> coordinates = flatToCoordinates(i,j);
+            csvFile << coordinates.first << "," << coordinates.second << "," << this->data[this->flatToIndex(i,j)] << '\n';
         }
-
-		std::cout << "File updated!\n" << std::endl;
     }
+
+    if (!csvFile) {
+        throw std::runtime_error("Error while writing CSV file");
+    }
+	std::cout << "File updated with success." << std::endl;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
 // TEMPERATURE INFORMATIONS
 
-double Grid::getMeanTemperature(){
+double Grid::getMeanTemperature() const{
 	double sum = std::accumulate(data.begin(), data.end(), 0.0);
 	return sum / data.size();
 }
 
-TemperatureInfo Grid::getMinTemperature(){
+TemperatureInfo Grid::getMinTemperature() const{
 	double min = data[0];
-	unsigned int ind = 0;
+	std::size_t ind = 0;
 
-	for (int i = 1; i < data.size(); ++i) {
+	for (std::size_t i = 1; i < data.size(); ++i) {
 		if (data[i] < min) {
 			min = data[i];
 			ind = i;
@@ -167,11 +196,11 @@ TemperatureInfo Grid::getMinTemperature(){
 	return t_min;
 }
 
-TemperatureInfo Grid::getMaxTemperature(){
+TemperatureInfo Grid::getMaxTemperature() const{
 	double max = data[0];
-	unsigned int ind = 0;
+	std::size_t ind = 0;
 
-	for (int i = 1; i < data.size(); ++i) {
+	for (std::size_t i = 1; i < data.size(); ++i) {
 		if (data[i] > max) {
 			max = data[i];
 			ind = i;
@@ -182,18 +211,18 @@ TemperatureInfo Grid::getMaxTemperature(){
 	return t_max;
 }
 
-double Grid::getDeltaTemperature(){
+double Grid::getDeltaTemperature() const{
 	return this->getMaxTemperature().value - T_AMB;
 }
 
 
-void Grid::printTemperatureInfo(){
-	std::pair<double, double> maxCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
+void Grid::printTemperatureInfo() const{
+	std::pair<double, double> maxTemperatureCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
 
 	std::cout << "\nTemperature informations:"
 	<< "\nThe maximum temperature is " << this->getMaxTemperature().value
-	<< " F at point (" << maxCoordinates.first << ", " << maxCoordinates.second << ")."
-	<< "\nThe mean temperature is " << this->getMeanTemperature() << " F."
+	<< " K at point (" << maxTemperatureCoordinates.first << ", " << maxTemperatureCoordinates.second << ")."
+	<< "\nThe mean temperature is " << this->getMeanTemperature() << " K."
 	<< std::endl;
 }
 
@@ -203,10 +232,13 @@ void Grid::printTemperatureInfo(){
 
 void Grid::computeSMTemperature (Source source) {
 	if (this->nx == 3 && this->ny == 3){
-		this->data[4] = T_AMB
-		+ (source.getEnergy(0.8, 0.5)) / (2 * K * ((1.0 / (0.8 * 0.8))
-			+ (1.0 / (0.5 * 0.5))) + H);
+		this->setValue(
+			1,
+			1,
+			T_AMB + (source.getEnergy(0.8, 0.5))
+			/ (2 * K * ((1.0 / (0.8 * 0.8)) + (1.0 / (0.5 * 0.5))) + H)
+		);
 	} else {
-		return throw std::runtime_error("Error: The specified grid is not a 3x3 grid. Remember, this method works just for simple 3x3 grids!");
+		return throw std::runtime_error("Error: The specified grid is not a 3x3 grid");
 	}
 }

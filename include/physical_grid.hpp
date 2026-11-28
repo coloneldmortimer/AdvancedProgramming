@@ -9,76 +9,75 @@
 
 class Grid {
 private:
-	unsigned int nx;
-	unsigned int ny;
-	unsigned int len;
+	std::size_t nx;
+	std::size_t ny;
 	std::vector<double> data;
 
 	// Method that returns the index in the vector of the point (i,j) of the flat grid
-	unsigned int flatToIndex(unsigned int i, unsigned int j) const;
+	std::size_t flatToIndex(std::size_t i, std::size_t j) const;
 
 	// Method that returns the index in the vector of the point (i,j) of the sparse matrix
-	unsigned int sparseToIndex(unsigned int i, unsigned int j) const;
+	std::size_t sparseToIndex(std::size_t i, std::size_t j) const;
 
 	// Method that returns the approximated index in the vector of the point (x,y)
-	unsigned int coordinatesToIndex(double x, double y) const;
+	std::size_t coordinatesToIndex(double x, double y) const;
 
 	// Method that returns the coordinates (x,y) of in the panel of a given point of the flat matrix
-	std::pair<double, double> flatToCoordinates(unsigned int i, unsigned int j) const;
+	std::pair<double, double> flatToCoordinates(std::size_t i, std::size_t j) const;
 
 	// Method that returns the point (i,j) of the flat grid given its index in the vector
-	std::pair<unsigned int, unsigned int> indexToFlat(unsigned int index) const;
+	std::pair<std::size_t, std::size_t> indexToFlat(std::size_t index) const;
 
 	// Method that returns the coordinates (x,y) of in the panel of a given index of the vector
-	std::pair<double, double> indexToCoordinates(unsigned int index) const;
+	std::pair<double, double> indexToCoordinates(std::size_t index) const;
 
 public:
 	// Constructor
 	// nx: number of columns of the grid (insert an integer value greater or equal to 3)
 	// ny: number of rows of the grid (insert an integer value greater or equal to 3)
-	Grid (unsigned int nx, unsigned int ny);
+	Grid (std::size_t nx, std::size_t ny);
 
 	// Method that from returns the index of the point (x,y) of the flat matrix in the vector
-	int getIndex (unsigned int x, unsigned int y);
+	std::size_t getIndex (std::size_t x, std::size_t y) const;
 
 	// Method that returns the value of the point (x,y) of the matrix
-	double getValue (unsigned int x, unsigned int y);
+	double getValue (std::size_t x, std::size_t y) const;
 	
 	// Method that sets the temperature of a point
-	void setValue(unsigned int x, unsigned int y, double value);
-	
-	// Method that returns the total number of rows
-	int getTotRows();
+	void setValue(std::size_t x, std::size_t y, double value);
 
-	// Method that returns the total number of columns
-	int getTotColumns();
+	// Method that returns the total number of columns of the flat matrix
+	std::size_t getTotColumns() const;
+
+	// Method that returns the total number of rows of the flat matrix
+	std::size_t getTotRows() const;
 
 	// Method for printing the vector in matrix form
-	void printMatrix();
+	void printMatrix() const;
 
 	// Method to generate a CSV file with matrix data
-	void generateCSV();
+	void generateCSV() const;
 
 
 
 	// Method that returns the minimum temperature (and its index) of the solar panel grid
 	// getMinTemperature().value for minimum temperature
 	// getMinTemperature().index fir minimum temperature index
-	TemperatureInfo getMinTemperature();
+	TemperatureInfo getMinTemperature() const;
 
 	// Method that returns the maximum temperature (and its index) of the solar panel grid
 	// getMaxTemperature().value for maximum temperature
 	// getMaxTemperature().index fir maximum temperature index
-	TemperatureInfo getMaxTemperature();
+	TemperatureInfo getMaxTemperature() const;
 
 	// Method that returns the mean temperature of the solar panel grid
-	double getMeanTemperature();
+	double getMeanTemperature() const;
 
 	// Method that returns the difference between the maximum and the ambient temperature of the solar panel grid
-	double getDeltaTemperature();
+	double getDeltaTemperature() const;
 
 	// Print temperature informations
-	void printTemperatureInfo();
+	void printTemperatureInfo() const;
 
 
 

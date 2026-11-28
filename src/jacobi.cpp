@@ -5,7 +5,7 @@
 #include "../include/jacobi.hpp"
 #include "../include/physical_constrains.hpp"
 
-void printJacobiInfo(bool converged, int iterations, double finalUpdate){
+void printJacobiInfo(bool converged, int iterations, double finalUpdate) {
     std::cout << "\nJacobi execution informations:";
     if (converged == true) {
         std::cout << "\nSolution calculated in "
@@ -18,10 +18,10 @@ void printJacobiInfo(bool converged, int iterations, double finalUpdate){
     }
 }
 
-void getJacobiSolution(Grid& grid, double tolerance, unsigned int maxIterations) {
+void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) {
 
-    unsigned int nx = grid.getTotColumns();
-    unsigned int ny = grid.getTotRows();
+    std::size_t nx = grid.getTotColumns();
+    std::size_t ny = grid.getTotRows();
 
     if(nx < 3 || ny < 3 || tolerance <= 0 || !std::isfinite(tolerance) || maxIterations == 0){
         throw std::invalid_argument("Invalid Jacobi parameters");
@@ -35,8 +35,8 @@ void getJacobiSolution(Grid& grid, double tolerance, unsigned int maxIterations)
     Grid oldGrid(nx, ny);
     Grid newGrid(nx, ny);
 
-    for(unsigned int j=0; j<ny; j++){
-        for(unsigned int i=0; i<nx; i++){
+    for(std::size_t j=0; j<ny; j++){
+        for(std::size_t i=0; i<nx; i++){
             oldGrid.setValue(i,j,T_AMB);
             newGrid.setValue(i,j,T_AMB);
         }
@@ -52,8 +52,8 @@ void getJacobiSolution(Grid& grid, double tolerance, unsigned int maxIterations)
     
     while (k < maxIterations){
         maxChange = 0;
-        for(unsigned int j=1; j<ny-1; j++){
-            for(unsigned int i=1; i<nx-1; i++){
+        for(std::size_t j=1; j<ny-1; j++){
+            for(std::size_t i=1; i<nx-1; i++){
                 double left = oldGrid.getValue(i-1, j);
                 double right = oldGrid.getValue(i+1, j);
                 double top = oldGrid.getValue(i, j+1);

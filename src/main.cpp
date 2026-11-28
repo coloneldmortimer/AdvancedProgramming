@@ -30,10 +30,12 @@ int main () {
 	std::cout << "Insert tolerance for Jacobi execution (es. 10E-10): ";
 	if (!(std::cin >> tolerance)) {
 		std::cerr << "Error: tolerance must be a double number!" << std::endl;
+		return 1;
 	}
 	std::cout << "Insert maximum number of sweeps for Jacobi execution (es. 100000): ";
 	if (!(std::cin >> sweeps)) {
 		std::cerr << "Error: the maximum number of sweeps must be a positive integer!" << std::endl;
+		return 1;
 	}
 	std::cout << std::endl;
 	getJacobiSolution(gridTwo, tolerance, sweeps);
