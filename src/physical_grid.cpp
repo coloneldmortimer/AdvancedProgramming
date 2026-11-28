@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <utility>
+#include <fstream>
 #include "../include/physical_constrains.hpp"
 #include "../include/physical_grid.hpp"
 
@@ -72,7 +73,6 @@ std::pair<double, double> Grid::indexToCoordinates(unsigned int index) const {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-
 // GENERAL METHODS
 
 int Grid::getIndex (unsigned int x, unsigned int y) {
@@ -87,8 +87,9 @@ double Grid::getValue (unsigned int x, unsigned int y) {
 	if (x >= nx || y >= ny) {
 		std::cerr << "Error: Coordinates exceeding grid limits!" <<std::endl;
 		return -1.0;
+	} else {
+		return data[flatToIndex(x,y)];
 	}
-	return data[flatToIndex(x,y)];
 }
 
 void Grid::setValue(unsigned int x, unsigned int y, double value) {
@@ -115,6 +116,31 @@ void Grid::printMatrix() {
 		}
 		std::cout << std::endl;
 	}
+}
+
+void Grid::generateCSV(){
+	std::cout << "Creating/opening the CSV file...\n";
+
+    std::ofstream csvFile("../output/panelTemperature.csv");
+	if (!csvFile) {
+        std::cerr << "Error: impossible to create/open the CSV file." << std::endl;
+    } else {
+		std::cout << "File created/opened with success.\n";
+	}
+
+    if (csvFile.is_open()) {
+		std::setprecision(std::numeric_limits<double>::max_digits10);
+
+        csvFile << "x,y,temperature\n";
+
+        for (int j = 0; j < ny; ++j) {
+            for (int i = 0; i < nx; ++i) {
+                csvFile << i << "," << j << "," << this->data[this->flatToIndex(i,j)] << '\n';
+            }
+        }
+
+		std::cout << "File updated!\n" << std::endl;
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
