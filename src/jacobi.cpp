@@ -5,14 +5,23 @@
 #include "../include/jacobi.hpp"
 #include "../include/physical_constrains.hpp"
 
-JacobiResult::JacobiResult(Grid& grid):
-grid(grid), converged(0), iterations(0), finalUpdate(0) {}
+void printJacobiInfo(bool converged, int iterations, double finalUpdate){
+    std::cout << "\nJacobi execution informations:";
+    if (converged == true) {
+        std::cout << "\nSolution calculated in "
+        << iterations << " iterations with a maximum residual error of "
+        << finalUpdate << "." << std::endl;
+    } else {
+        std::cout << "\nJacobi didn't converge with used conditions. After "
+        << iterations << " iterations the maximum redual error is "
+        << finalUpdate << "." << std::endl;
+    }
+}
 
-void JacobiResult::calculateSolution(double tolerance, unsigned int maxIterations) {
+void getJacobiSolution(Grid& grid, double tolerance, unsigned int maxIterations) {
 
     unsigned int nx = grid.getTotColumns();
     unsigned int ny = grid.getTotRows();
-
 
     if(nx < 3 || ny < 3 || tolerance <= 0 || !std::isfinite(tolerance) || maxIterations == 0){
         throw std::invalid_argument("Invalid Jacobi parameters");
@@ -37,11 +46,11 @@ void JacobiResult::calculateSolution(double tolerance, unsigned int maxIteration
     double ax = K / (dx*dx);
     double ay = K / (dy*dy);
     double denominator = 2*(ax+ay) + H;
-    unsigned int k = 0;
+    int k = 0;
     double maxChange = 0;
     bool converged = false;
     
-    while (k< maxIterations){
+    while (k < maxIterations){
         maxChange = 0;
         for(unsigned int j=1; j<ny-1; j++){
             for(unsigned int i=1; i<nx-1; i++){
@@ -69,31 +78,19 @@ void JacobiResult::calculateSolution(double tolerance, unsigned int maxIteration
 
         if(maxChange <= tolerance){
             converged = true;
+            
+            // Update the values of the object
+            grid = oldGrid;
             break;
         }
     }
 
-
-    // Update the values of the object
-    this->grid = oldGrid;
-    this->converged = converged;
-    this-> iterations = k;
-    this->finalUpdate = maxChange;
-
-    // Print the result
-    this->grid.printMatrix();
-    this->printJacobiInfo();
-    this->grid.printTemperatureInfo();
-}
-
-void JacobiResult::printJacobiInfo(){
-    std::cout << "\nJacobi execution informations:";
-    if (this->converged == true){
-        std::cout << "\nSolution calculated in "
-        << this->iterations << " iterations with a residual error of "
-        << this->finalUpdate << "." << std::endl;
-    } else{
-        std::cout << "\nJacobi didn't converge, solution not avaible for used conditions."
-        << std::endl;
+    // Print Jacobi execution informations
+    // and execution results if the method converged
+    printJacobiInfo(converged, k, maxChange);
+    if ( converged ) {        
+        // Print the result
+        grid.printMatrix();
+        grid.printTemperatureInfo();
     }
 }
