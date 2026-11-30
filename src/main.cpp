@@ -1,11 +1,26 @@
 #include <iostream>
-#include "../include/physical_constrains.hpp"
-#include "physical_grid.cpp"
-#include "jacobi.cpp"
+#include "../include/source.hpp"
+#include "../include/physical_grid.hpp"
+#include "../include/jacobi.hpp"
 
-int main () {
-	double tolerance = 10E-10;
-	int sweeps = 1E6;
+int main (int argc, char* argv[]) {
+	double tolerance;
+	std::size_t sweeps;
+
+	// Check if the program has been opened specifing the two arguments
+	if (argc != 3) {
+        std::cerr << "Usage: ./solar_panel <tolerance> <sweeps>\n";
+        return 1;
+    }
+	
+	try {
+    	tolerance = std::stod(argv[1]);
+    	sweeps = std::stoull(argv[2]);
+	}
+	catch (const std::exception& e) {
+    	std::cerr << "Invalid input: " << e.what() << '\n';
+    	return 1;
+	}
 
 	std::cout << "CHECKPOINT 1 - Standard-library baseline" << std::endl;
 
@@ -26,18 +41,6 @@ int main () {
 	// 3 - COMPUTE JACOBI SOLUTION FOR A 9X7 GRID
 	std::cout << "\n3. Jacobi solution for a 9x7 grid and temperature informations" << std::endl;
 	Grid gridTwo(9, 7);
-
-	std::cout << "Insert tolerance for Jacobi execution (es. 10E-10): ";
-	if (!(std::cin >> tolerance)) {
-		std::cerr << "Error: tolerance must be a double number!" << std::endl;
-		return 1;
-	}
-	std::cout << "Insert maximum number of sweeps for Jacobi execution (es. 100000): ";
-	if (!(std::cin >> sweeps)) {
-		std::cerr << "Error: the maximum number of sweeps must be a positive integer!" << std::endl;
-		return 1;
-	}
-	std::cout << std::endl;
 	getJacobiSolution(gridTwo, tolerance, sweeps);
 
 

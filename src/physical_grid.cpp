@@ -132,11 +132,11 @@ void Grid::setValue(std::size_t x, std::size_t y, double value) {
 
 std::size_t Grid::getTotColumns() const {
 	return(nx);
-};
+}
 
 std::size_t Grid::getTotRows() const {
 	return(ny);
-};
+}
 
 void Grid::printMatrix() const {
 	std::cout << "Grid matrix:\n";

@@ -16,3 +16,7 @@ double Source::getEnergy (double x, double y) {
         return energy_alt;
     }
 }
+
+// Define default sources of heat (uniform or with a local hotspot)
+Source unif(600);
+Source hot(600, 1200, 0.60, 1.00, 0.35, 0.65);

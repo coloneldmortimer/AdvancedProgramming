@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 #include "../include/jacobi.hpp"
+#include "../include/source.hpp"
 #include "../include/physical_constrains.hpp"
+#include "../include/physical_grid.hpp"
 
 void printJacobiInfo(bool converged, int iterations, double finalUpdate) {
     std::cout << "\nJacobi execution informations:";
@@ -46,7 +48,7 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
     double ax = K / (dx*dx);
     double ay = K / (dy*dy);
     double denominator = 2*(ax+ay) + H;
-    int k = 0;
+    std::size_t k = 0;
     double maxChange = 0;
     bool converged = false;
     

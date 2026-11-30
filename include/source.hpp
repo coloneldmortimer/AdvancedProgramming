@@ -22,4 +22,7 @@ public:
     double getEnergy(double x, double y);
 };
 
+extern Source hot;
+extern Source unif;
+
 #endif
