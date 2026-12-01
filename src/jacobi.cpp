@@ -37,12 +37,8 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
     Grid oldGrid(nx, ny);
     Grid newGrid(nx, ny);
 
-    for(std::size_t j=0; j<ny; j++){
-        for(std::size_t i=0; i<nx; i++){
-            oldGrid.setValue(i,j,T_AMB);
-            newGrid.setValue(i,j,T_AMB);
-        }
-    }
+    oldGrid = grid;
+
     double dx = L_X / (nx-1);
     double dy = L_Y / (ny-1);
     double ax = K / (dx*dx);
@@ -54,6 +50,7 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
     
     while (k < maxIterations){
         maxChange = 0;
+
         for(std::size_t j=1; j<ny-1; j++){
             for(std::size_t i=1; i<nx-1; i++){
                 double left = oldGrid.getValue(i-1, j);
@@ -74,9 +71,8 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
                 }
             }
         }
-
+        
         k++;
-        std::swap(oldGrid,newGrid);
 
         if(maxChange <= tolerance){
             converged = true;
@@ -85,6 +81,10 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
             grid = oldGrid;
             break;
         }
+
+        // Swaps the two matrices (better than just putting oldGrid = newGrid
+        // since swap changes pointers instead of copying elements)
+        std::swap(oldGrid,newGrid);
     }
 
     // Print Jacobi execution informations

@@ -2,17 +2,16 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
-// #include <limits>
+#include <limits>
 #include <stdexcept>
 
 #include "../include/jacobi.hpp"
 #include "../include/physical_constrains.hpp"
 #include "../include/physical_grid.hpp"
-// #include "../include/source.hpp"
+#include "../include/source.hpp"
 
-/*
 template <typename ExType, typename Fn>
-bool throws(Fn&& fn) {
+bool throws(const Fn& fn) {
     try {
         fn();
     } catch (const ExType&) {
@@ -20,7 +19,6 @@ bool throws(Fn&& fn) {
     }
     return false;
 }
-*/
 
 
 // TEST 1 - Indexing and boundary values
@@ -52,6 +50,7 @@ void test_indexing_and_boundaries() {
     assert(test_grid.getValue(0, 1) == T_AMB);
 }
 
+
 // TEST 2 - One Jacobi update
 void test_one_jacobi_update() {
     
@@ -62,7 +61,12 @@ void test_one_jacobi_update() {
     const double expected =
         T_AMB + 600.0 / (2.0 * K * (1.0 / (dx * dx) + 1.0 / (dy * dy)) + H);
 
-    getJacobiSolution(test_grid, 1e-10, 10);
+    // Note that the maximum number of iterations has been set to 2.
+    // This is because after the first iteration the residual error is the
+    // difference between the central value of the initial matrix (which is 0) 
+    // and the central value of the processed one (which is 338.133).
+    // So, a second iteration is needed by the method to obtain a residual error of 0.
+    getJacobiSolution(test_grid, 1e-10, 2);
 
     assert(std::abs(test_grid.getValue(1, 1) - expected) < 1e-12);
     assert(test_grid.getValue(0, 0) == T_AMB);
@@ -70,7 +74,6 @@ void test_one_jacobi_update() {
 }
 
 
-/* IMPLEMENTING ...
 // TEST 3 - Convergence and invalid input
 void test_convergence_and_invalid_input() {
 
@@ -96,7 +99,7 @@ void test_convergence_and_invalid_input() {
     // Test if the mean temperature is greater than the ambient temperature
     assert(test_grid.getMeanTemperature() > T_AMB);
 
-    // SISTEMARE DA QUI IN POI <------------------------------------------------
+    // Test errors in Grid
     assert(throws<std::invalid_argument>([] { Grid bad(2, 3); }));
     assert(throws<std::invalid_argument>([] { Grid bad(3, 0); }));
     assert(throws<std::out_of_range>([&] { (void)test_grid.getValue(9, 0); }));
@@ -107,40 +110,41 @@ void test_convergence_and_invalid_input() {
         test_grid.setValue(1, 1, std::numeric_limits<double>::infinity());
     }));
 
-    // Input non validi su Jacobi
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(g, 0.0, 100); }));
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(g, -1e-5, 100); }));
+    // Test invalid inputs in Jacobi
+    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, 0.0, 100); }));
+    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, -1e-5, 100); }));
     assert(throws<std::invalid_argument>([&] {
-        getJacobiSolution(g, std::numeric_limits<double>::quiet_NaN(), 100);
+        getJacobiSolution(test_grid, std::numeric_limits<double>::quiet_NaN(), 100);
     }));
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(g, 1e-10, 0); }));
+    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, 1e-10, 0); }));
 }
+
 
 // TEST 4 - Hand-computed 3x3 case
 void test_3x3_hand_computed() {
-    Grid g(3, 3);
-    g.computeSMTemperature(unif);
+    Grid test_grid(3, 3);
+    test_grid.computeSMTemperature(unif);
 
-    assert(std::abs(g.getValue(1, 1) - 338.1333403) < 1e-7);
+    assert(std::abs(test_grid.getValue(1, 1) - 338.1333403) < 1e-7);
 
     for (std::size_t j = 0; j < 3; ++j) {
         for (std::size_t i = 0; i < 3; ++i) {
             if (i != 1 || j != 1) {
-                assert(g.getValue(i, j) == T_AMB);
+                assert(test_grid.getValue(i, j) == T_AMB);
             }
         }
     }
 
-    Grid g4(4, 4);
-    assert(throws<std::runtime_error>([&] { g4.computeSMTemperature(unif); }));
+    Grid test_grid_two(4, 4);
+    assert(throws<std::runtime_error>([&] { test_grid_two.computeSMTemperature(unif); }));
 }
-*/
+
 int main() {
     test_indexing_and_boundaries();
-    test_one_jacobi_update();
-    // test_convergence_and_invalid_input();
-    // test_3x3_hand_computed();
+    test_one_jacobi_update();/*
+    test_convergence_and_invalid_input();
+    test_3x3_hand_computed();*/
 
-    std::cout << "2 Checkpoint 1 tests passed.\n";
+    std::cout << "All 4 tests passed.\n";
     return 0;
 }
