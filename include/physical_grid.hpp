@@ -3,8 +3,8 @@
 
 #include <iostream>
 #include <iomanip>
-#include "temperature_info.hpp"
 #include <vector>
+#include "temperature_info.hpp"
 #include "source.hpp"
 
 class Grid {

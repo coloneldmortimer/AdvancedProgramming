@@ -7,3 +7,4 @@
 # Compilazione C++
 *.dSYM
 *.csv
+*.o
