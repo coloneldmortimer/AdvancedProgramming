@@ -12,7 +12,7 @@
 
 // CONSTRUCTOR
 
-Grid::Grid (std::size_t nx, std::size_t ny):
+Grid2D::Grid2D (std::size_t nx, std::size_t ny):
 nx(nx), ny(ny) {	
 	if (!(nx >= 3 && ny >= 3)) {
 		throw std::invalid_argument("Grid dimention must be at least 3x3");
@@ -41,21 +41,21 @@ nx(nx), ny(ny) {
 
 // COORDINATE CONVERSIONS
 
-std::size_t Grid::flatToIndex(std::size_t i, std::size_t j) const {
+std::size_t Grid2D::flatToIndex(std::size_t i, std::size_t j) const {
 	if (i >= nx || j >= ny) {
         throw std::out_of_range("Flat coordinates out of range");
     }
 	return j*nx + i;
 }
 
-std::size_t Grid::sparseToIndex(std::size_t i, std::size_t j) const {
+std::size_t Grid2D::sparseToIndex(std::size_t i, std::size_t j) const {
 	if (i == 0 || i >= (nx-1) || j == 0 || j >= (ny-1)) {
         throw std::out_of_range("Sparse coordinates out of range");
     }
 	return (j-1)*(nx-2) + (i-1);
 }
 
-std::size_t Grid::coordinatesToIndex(double x, double y) const {
+std::size_t Grid2D::coordinatesToIndex(double x, double y) const {
 	if (x < 0 || x > L_X || y < 0 || y > L_Y) {
         throw std::out_of_range("Coordinates out of range");
     }
@@ -70,7 +70,7 @@ std::size_t Grid::coordinatesToIndex(double x, double y) const {
 }
 
 
-std::pair<double, double> Grid::flatToCoordinates(std::size_t i, std::size_t j) const {
+std::pair<double, double> Grid2D::flatToCoordinates(std::size_t i, std::size_t j) const {
 	if (i >= nx || j >= ny) {
         throw std::out_of_range("Flat coordinates out of range");
     }
@@ -80,7 +80,7 @@ std::pair<double, double> Grid::flatToCoordinates(std::size_t i, std::size_t j) 
 	return std::make_pair(x, y);
 }
 
-std::pair<std::size_t, std::size_t> Grid::indexToFlat(std::size_t index) const {
+std::pair<std::size_t, std::size_t> Grid2D::indexToFlat(std::size_t index) const {
     if (index >= data.size()) {
         throw std::out_of_range("Index out of range");
     }
@@ -91,7 +91,7 @@ std::pair<std::size_t, std::size_t> Grid::indexToFlat(std::size_t index) const {
     return std::make_pair(i, j);
 }
 
-std::pair<double, double> Grid::indexToCoordinates(std::size_t index) const {
+std::pair<double, double> Grid2D::indexToCoordinates(std::size_t index) const {
 	std::pair<std::size_t, std::size_t> flat_coordinates = this->indexToFlat(index);
 	std::pair<double, double> coordinates = flatToCoordinates(flat_coordinates.first, flat_coordinates.second);
 
@@ -103,7 +103,7 @@ std::pair<double, double> Grid::indexToCoordinates(std::size_t index) const {
 
 // GENERAL METHODS
 
-std::size_t Grid::getIndex (std::size_t x, std::size_t y) const {
+std::size_t Grid2D::getIndex (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
 		throw std::out_of_range("Coordinates out of range");
 	}
@@ -111,7 +111,7 @@ std::size_t Grid::getIndex (std::size_t x, std::size_t y) const {
 	return flatToIndex(x,y);
 }
 
-double Grid::getValue (std::size_t x, std::size_t y) const {
+double Grid2D::getValue (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
 		throw std::out_of_range("Coordinates out of range");
 	}
@@ -119,7 +119,7 @@ double Grid::getValue (std::size_t x, std::size_t y) const {
 	return data[flatToIndex(x,y)];
 }
 
-void Grid::setValue(std::size_t x, std::size_t y, double value) {
+void Grid2D::setValue(std::size_t x, std::size_t y, double value) {
     if (x >= nx || y >= ny) {
         throw std::out_of_range("Coordinates out of range");
     }
@@ -130,15 +130,15 @@ void Grid::setValue(std::size_t x, std::size_t y, double value) {
     data[flatToIndex(x,y)] = value;
 }
 
-std::size_t Grid::getTotColumns() const {
+std::size_t Grid2D::getTotColumns() const {
 	return(nx);
 }
 
-std::size_t Grid::getTotRows() const {
+std::size_t Grid2D::getTotRows() const {
 	return(ny);
 }
 
-void Grid::printMatrix() const {
+void Grid2D::printMatrix() const {
 	std::cout << "Grid matrix:\n";
 	for(std::size_t j = 0; j < ny; ++j){
 		for(std::size_t i = 0; i < nx; ++i){
@@ -148,7 +148,7 @@ void Grid::printMatrix() const {
 	}
 }
 
-void Grid::generateCSV() const {
+void Grid2D::generateCSV() const {
 	std::cout << "Creating/opening the CSV file..." << std::endl;
 
     std::ofstream csvFile("output/panelTemperature.csv");
@@ -179,12 +179,12 @@ void Grid::generateCSV() const {
 
 // TEMPERATURE INFORMATIONS
 
-double Grid::getMeanTemperature() const{
+double Grid2D::getMeanTemperature() const{
 	double sum = std::accumulate(data.begin(), data.end(), 0.0);
 	return sum / data.size();
 }
 
-TemperatureInfo Grid::getMinTemperature() const{
+TemperatureInfo Grid2D::getMinTemperature() const{
 	double min = data[0];
 	std::size_t ind = 0;
 
@@ -199,7 +199,7 @@ TemperatureInfo Grid::getMinTemperature() const{
 	return t_min;
 }
 
-TemperatureInfo Grid::getMaxTemperature() const{
+TemperatureInfo Grid2D::getMaxTemperature() const{
 	double max = data[0];
 	std::size_t ind = 0;
 
@@ -214,12 +214,12 @@ TemperatureInfo Grid::getMaxTemperature() const{
 	return t_max;
 }
 
-double Grid::getDeltaTemperature() const{
+double Grid2D::getDeltaTemperature() const{
 	return this->getMaxTemperature().value - T_AMB;
 }
 
 
-void Grid::printTemperatureInfo() const{
+void Grid2D::printTemperatureInfo() const{
 	std::pair<double, double> maxTemperatureCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
 
 	std::cout << "\nTemperature informations:"
@@ -233,7 +233,7 @@ void Grid::printTemperatureInfo() const{
 
 // SIMPLE MODEL SOLUTION
 
-void Grid::computeSMTemperature (Source source) {
+void Grid2D::computeSMTemperature (Source source) {
 	if (this->nx == 3 && this->ny == 3){
 		this->setValue(
 			1,

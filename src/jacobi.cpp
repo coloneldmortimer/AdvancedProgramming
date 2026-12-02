@@ -2,30 +2,68 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+#include <limits>
 #include "../include/jacobi.hpp"
 #include "../include/source.hpp"
 #include "../include/physical_constrains.hpp"
 #include "../include/physical_grid.hpp"
 
-void printJacobiInfo(bool converged, int iterations, double finalUpdate) {
+
+SolverOptions::SolverOptions(double tolerance, std::size_t maxIterations):
+tolerance(tolerance), maxIterations(maxIterations) {
+    if ( maxIterations == 0 ) {
+        throw std::invalid_argument("Number of iterations must be a positive integer");
+    }
+
+    if ( tolerance <= 0 || !std::isfinite(tolerance)) {
+        throw std::invalid_argument("Tolerance must be positive and finite");
+    }
+};
+
+
+SolverResult::SolverResult(Grid2D grid, bool convergedFlag, std::size_t iterations, double finalUpdate):
+grid(std::move(grid)), converged(convergedFlag), iterations(iterations), finalUpdate(finalUpdate) {
+    if ( iterations == 0 ) {
+        throw std::invalid_argument("Invalid number of iterations: It must be a positive integer");
+    }
+
+    if ( finalUpdate <= 0 || !std::isfinite(finalUpdate)) {
+        throw std::invalid_argument("Invalid residual error: It must be positive and finite");
+    }
+};
+
+
+JacobiSolver::JacobiSolver(const SolverOptions& jacobiOptions):
+jacobiOptions(jacobiOptions) {
+    if ( jacobiOptions.maxIterations == 0 ) {
+        throw std::invalid_argument("Number of iterations must be a positive integer");
+    }
+
+    if ( jacobiOptions.tolerance <= 0 || !std::isfinite(jacobiOptions.tolerance)) {
+        throw std::invalid_argument("Tolerance must be positive and finite");
+    }
+};
+
+
+void JacobiSolver::printInfo(const SolverResult& result) {
     std::cout << "\nJacobi execution informations:";
-    if (converged == true) {
+    if (result.converged == true) {
         std::cout << "\nSolution calculated in "
-        << iterations << " iterations with a maximum residual error of "
-        << finalUpdate << "." << std::endl;
+        << result.iterations << " iterations with a maximum residual error of "
+        << result.finalUpdate << "." << std::endl;
     } else {
         std::cout << "\nJacobi didn't converge with used conditions. After "
-        << iterations << " iterations the maximum redual error is "
-        << finalUpdate << "." << std::endl;
+        << result.iterations << " iterations the maximum redual error is "
+        << result.finalUpdate << "." << std::endl;
     }
 }
 
-void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) {
+SolverResult JacobiSolver::solve(Grid2D& grid, const Source& source) const{
 
     std::size_t nx = grid.getTotColumns();
     std::size_t ny = grid.getTotRows();
 
-    if(nx < 3 || ny < 3 || tolerance <= 0 || !std::isfinite(tolerance) || maxIterations == 0){
+    if(nx < 3 || ny < 3 || this->jacobiOptions.tolerance <= 0 || !std::isfinite(this->jacobiOptions.tolerance) || this->jacobiOptions.maxIterations == 0){
         throw std::invalid_argument("Invalid Jacobi parameters");
     }
 
@@ -34,8 +72,8 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
        !std::isfinite(L_Y) || !std::isfinite(T_AMB)){
         throw std::invalid_argument("Invalid physical parameters");
     }
-    Grid oldGrid(nx, ny);
-    Grid newGrid(nx, ny);
+    Grid2D oldGrid(nx, ny);
+    Grid2D newGrid(nx, ny);
 
     oldGrid = grid;
 
@@ -48,7 +86,7 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
     double maxChange = 0;
     bool converged = false;
     
-    while (k < maxIterations){
+    while (k < this->jacobiOptions.maxIterations){
         maxChange = 0;
 
         for(std::size_t j=1; j<ny-1; j++){
@@ -57,7 +95,7 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
                 double right = oldGrid.getValue(i+1, j);
                 double top = oldGrid.getValue(i, j+1);
                 double bottom = oldGrid.getValue(i, j-1);
-                double q = unif.getEnergy(i*dx, j*dy);
+                double q = source.getEnergy(i*dx, j*dy);
                 
                 double newValue = (q + H*T_AMB +
                     ax*(left+right) + ay*(top+bottom)) / denominator;
@@ -74,25 +112,17 @@ void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations) 
         
         k++;
 
-        if(maxChange <= tolerance){
-            converged = true;
-            
-            // Update the values of the object
-            grid = oldGrid;
-            break;
-        }
-
         // Swaps the two matrices (better than just putting oldGrid = newGrid
         // since swap changes pointers instead of copying elements)
         std::swap(oldGrid,newGrid);
+
+        if (maxChange <= this->jacobiOptions.tolerance) {
+            converged = true;
+            break;
+        }
     }
 
-    // Print Jacobi execution informations
-    // and execution results if the method converged
-    printJacobiInfo(converged, k, maxChange);
-    if ( converged ) {        
-        // Print the result
-        grid.printMatrix();
-        grid.printTemperatureInfo();
-    }
+    grid = oldGrid;
+    SolverResult result(grid, converged, k, maxChange);
+    return result;
 }

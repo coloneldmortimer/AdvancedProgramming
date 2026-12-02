@@ -9,7 +9,7 @@ Source::Source(double energy, double energy_alt, double x_min, double x_max, dou
 }
 
 
-double Source::getEnergy (double x, double y) {
+double Source::getEnergy (double x, double y) const {
     if ((x >= x_min && x <= x_max) || (y >= y_min && y <= y_max)) {
         return energy;
     } else{

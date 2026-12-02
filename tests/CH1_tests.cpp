@@ -27,7 +27,7 @@ void test_indexing_and_boundaries() {
     // Test flat matrix dimension
     const std::size_t nx = 4;
     const std::size_t ny = 3;
-    Grid test_grid(nx, ny);
+    Grid2D test_grid(nx, ny);
 
     assert(test_grid.getTotColumns() == nx);
     assert(test_grid.getTotRows() == ny);
@@ -55,7 +55,7 @@ void test_indexing_and_boundaries() {
 void test_one_jacobi_update() {
     
     // Test jacobi solver one the 3x3 case
-    Grid test_grid(3, 3);
+    Grid2D test_grid(3, 3);
     const double dx = L_X / 2.0; // 0.8
     const double dy = L_Y / 2.0; // 0.5
     const double expected =
@@ -78,7 +78,7 @@ void test_one_jacobi_update() {
 void test_convergence_and_invalid_input() {
 
     // Test jacobi solution for 9x7 matrix dimension case
-    Grid test_grid(9, 7);
+    Grid2D test_grid(9, 7);
     getJacobiSolution(test_grid, 1e-10, 100000);
 
     // Test if elements of the matrix are defined,
@@ -99,9 +99,9 @@ void test_convergence_and_invalid_input() {
     // Test if the mean temperature is greater than the ambient temperature
     assert(test_grid.getMeanTemperature() > T_AMB);
 
-    // Test errors in Grid
-    assert(throws<std::invalid_argument>([] { Grid bad(2, 3); }));
-    assert(throws<std::invalid_argument>([] { Grid bad(3, 0); }));
+    // Test errors in Grid2D
+    assert(throws<std::invalid_argument>([] { Grid2D bad(2, 3); }));
+    assert(throws<std::invalid_argument>([] { Grid2D bad(3, 0); }));
     assert(throws<std::out_of_range>([&] { (void)test_grid.getValue(9, 0); }));
     assert(throws<std::invalid_argument>([&] {
         test_grid.setValue(1, 1, std::numeric_limits<double>::quiet_NaN());
@@ -122,7 +122,7 @@ void test_convergence_and_invalid_input() {
 
 // TEST 4 - Hand-computed 3x3 case
 void test_3x3_hand_computed() {
-    Grid test_grid(3, 3);
+    Grid2D test_grid(3, 3);
     test_grid.computeSMTemperature(unif);
 
     assert(std::abs(test_grid.getValue(1, 1) - 338.1333403) < 1e-7);
@@ -135,7 +135,7 @@ void test_3x3_hand_computed() {
         }
     }
 
-    Grid test_grid_two(4, 4);
+    Grid2D test_grid_two(4, 4);
     assert(throws<std::runtime_error>([&] { test_grid_two.computeSMTemperature(unif); }));
 }
 

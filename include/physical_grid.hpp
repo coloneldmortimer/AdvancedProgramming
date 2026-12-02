@@ -7,7 +7,7 @@
 #include "temperature_info.hpp"
 #include "source.hpp"
 
-class Grid {
+class Grid2D {
 private:
 	std::size_t nx;
 	std::size_t ny;
@@ -35,7 +35,7 @@ public:
 	// Constructor
 	// nx: number of columns of the grid (insert an integer value greater or equal to 3)
 	// ny: number of rows of the grid (insert an integer value greater or equal to 3)
-	Grid (std::size_t nx, std::size_t ny);
+	Grid2D (std::size_t nx, std::size_t ny);
 
 	// Method that from returns the index of the point (x,y) of the flat matrix in the vector
 	std::size_t getIndex (std::size_t x, std::size_t y) const;

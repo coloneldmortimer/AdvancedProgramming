@@ -2,14 +2,38 @@
 #define JACOBI_HPP
 
 #include "physical_grid.hpp"
+#include "source.hpp"
 
-// Print informations of a Jacobi execution
-void printJacobiInfo(bool converged, int iterations, double finalUpdate);
+struct SolverResult {
+    Grid2D grid;
+    bool converged;
+    std::size_t iterations;
+    double finalUpdate;
 
-// Calculate the solution of the system using the Jacobi method
-// tolerance: tolerance of the residual error
-// maxIterations: maximum number of iterations for the method
-void getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations);
+    SolverResult(Grid2D grid, bool convergedFlag, std::size_t iterations, double finalUpdate);
+};
 
+struct SolverOptions {
+    double tolerance;
+    std::size_t maxIterations;
+
+    SolverOptions(double tolerance, std::size_t maxIterations);
+};
+
+class JacobiSolver {
+private:
+    SolverOptions jacobiOptions;
+
+public:
+    JacobiSolver(const SolverOptions& jacobiOptions);
+
+    // Calculate the solution of the system using the Jacobi method
+    // grid: grid to compute
+    // source: source to use in the computation
+    SolverResult solve(Grid2D& grid, const Source& source) const;
+
+    // Print the result of a Jacobi execution
+    static void printInfo(const SolverResult& result);
+};
 
 #endif
