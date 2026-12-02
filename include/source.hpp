@@ -19,7 +19,7 @@ public:
     Source(double energy, double energy_alt = 600, double x_min = 0.00, double x_max = 1.60, double y_min = 0.00, double y_max = 1.00);
 
     // Return the energy for the point (x,y)
-    double getEnergy(double x, double y);
+    double getEnergy(double x, double y) const;
 };
 
 extern Source hot;

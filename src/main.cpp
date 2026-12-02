@@ -26,7 +26,7 @@ int main (int argc, char* argv[]) {
 
 	// 1 - CREATION AND INITIALIZATION
     std::cout << "\n1. Creation and initialization of a 3x3 grid." << std::endl;
-	Grid gridOne(3, 3);
+	Grid2D gridOne(3, 3);
 	gridOne.printMatrix();
 
 
@@ -40,8 +40,10 @@ int main (int argc, char* argv[]) {
 
 	// 3 - COMPUTE JACOBI SOLUTION FOR A 9X7 GRID
 	std::cout << "\n3. Jacobi solution for a 9x7 grid and temperature informations" << std::endl;
-	Grid gridTwo(9, 7);
-	getJacobiSolution(gridTwo, tolerance, sweeps);
+	Grid2D gridTwo(9, 7);
+	SolverOptions jacobiOptions(tolerance, sweeps);
+	JacobiSolver gridTwoSolver(jacobiOptions);
+	gridTwoSolver.solve(gridTwo, unif);
 
 
 

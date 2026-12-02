@@ -12,10 +12,10 @@ Develop a C++ program for computing the steady-state temperature of a simplified
   - `physical_constrains.hpp`: Physical constants (`L_X`, `L_Y`, `K`, `H`, `T_AMB`).
   - `temperature_info.hpp`: `TemperatureInfo` struct storing a temperature value and its flat index.
   - `source.hpp`: `Source` class representing the heat source (`unif` for the uniform $600\text{ W/m}^2$ source, `hot` for the hotspot source).
-  - `physical_grid.hpp`: `Grid` class managing the 2D grid, coordinate conversions, diagnostics, and CSV output.
+  - `physical_grid.hpp`: `Grid2D` class managing the 2D grid, coordinate conversions, diagnostics, and CSV output.
   - `jacobi.hpp`: Declaration of the Jacobi iterative solver (`getJacobiSolution`) and summary printer (`printJacobiInfo`).
 - `src/`
-  - `physical_grid.cpp`: Implementation of `Grid` methods and the $3 \times 3$ closed-form check.
+  - `physical_grid.cpp`: Implementation of `Grid2D` methods and the $3 \times 3$ closed-form check.
   - `jacobi.cpp`: Implementation of the Jacobi solver and convergence diagnostics.
   - `source.cpp`: Implementation of `Source` and global `unif` / `hot` objects.
   - `main.cpp`: Main file running the $3 \times 3$ validation, the $9 \times 7$ Jacobi simulation, and CSV export.
@@ -27,7 +27,7 @@ Develop a C++ program for computing the steady-state temperature of a simplified
 
 ## Grid Representation & Coordinate conversions
 
-The `Grid` class stores the $N_x \times N_y$ grid (with $N_x \ge 3$, $N_y \ge 3$) in a single flat `std::vector<double>`:
+The `Grid2D` class stores the $N_x \times N_y$ grid (with $N_x \ge 3$, $N_y \ge 3$) in a single flat `std::vector<double>`:
 
 - **Conversion from flat indices to vector index (`flatToIndex`):**  
   $$\text{index}(i, j) = j \cdot N_x + i, \quad i \in [0, N_x - 1],\; j \in [0, N_y - 1]$$
@@ -41,14 +41,14 @@ The `Grid` class stores the $N_x \times N_y$ grid (with $N_x \ge 3$, $N_y \ge 3$
 ### $3 \times 3$ Analytical Verification
 
 For a $3 \times 3$ grid, $\Delta x = 0.8\text{ m}$ and $\Delta y = 0.5\text{ m}$, leaving a single interior unknown at $(x_1, y_1) = (0.8, 0.5)$.
-`Grid::computeSMTemperature` computes its exact discrete value:  
+`Grid2D::computeSMTemperature` computes its exact discrete value:  
 $$T_{1,1} = T_{\text{amb}} + \frac{600}{2K\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2}\right) + H} \approx 338.1333403\text{ K}$$
 
 ---
 
 ## Jacobi Iterative Algorithm
 
-`getJacobiSolution(Grid& grid, double tolerance, std::size_t maxIterations)` solves the system on the interior nodes $(i = 1, \dots, N_x - 2;\; j = 1, \dots, N_y - 2)$:
+`getJacobiSolution(Grid2D& grid, double tolerance, std::size_t maxIterations)` solves the system on the interior nodes $(i = 1, \dots, N_x - 2;\; j = 1, \dots, N_y - 2)$:
 
 1. **Validation:** Checks that $N_x, N_y \ge 3$, `tolerance > 0` and finite, `maxIterations > 0`, and that physical parameters (`K`, `H`, `L_X`, `L_Y`, `T_AMB`) are valid and finite.
 2. **Initialization:** Copies the input `grid` into `oldGrid` and allocates `newGrid` with the same dimensions.
