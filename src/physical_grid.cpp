@@ -22,8 +22,10 @@ nx(nx), ny(ny) {
         throw std::overflow_error("Grid dimensions are too large");
     }
 
-    data = std::vector<double>(nx * ny, 0);
+    data = std::vector<double>(nx * ny, T_AMB);
 
+
+/*Not necessary 
 	// Initialization of the boundary points
 	for(std::size_t j = 0; j < ny; ++j){
 		if(j == 0 || j == (ny-1)){
@@ -35,6 +37,7 @@ nx(nx), ny(ny) {
 			data[flatToIndex(nx-1,j)] = T_AMB;
 		}
 	}
+*/
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -233,12 +236,12 @@ void Grid2D::printTemperatureInfo() const{
 
 // SIMPLE MODEL SOLUTION
 
-void Grid2D::computeSMTemperature (Source source) {
+void Grid2D::computeSMTemperature (const HeatSource& source) {
 	if (this->nx == 3 && this->ny == 3){
 		this->setValue(
 			1,
 			1,
-			T_AMB + (source.getEnergy(0.8, 0.5))
+			T_AMB + (source.value(0.8, 0.5))
 			/ (2 * K * ((1.0 / (0.8 * 0.8)) + (1.0 / (0.5 * 0.5))) + H)
 		);
 	} else {
