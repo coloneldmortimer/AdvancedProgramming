@@ -6,12 +6,14 @@
 #include <vector>
 #include "temperature_info.hpp"
 #include "source.hpp"
+#include "thermal_problem.hpp"
 
 class Grid2D {
 private:
 	std::size_t nx;
 	std::size_t ny;
 	std::vector<double> data;
+	ThermalProblem thermalProblem;
 
 	// Method that returns the index in the vector of the point (i,j) of the flat grid
 	std::size_t flatToIndex(std::size_t i, std::size_t j) const;
@@ -35,7 +37,7 @@ public:
 	// Constructor
 	// nx: number of columns of the grid (insert an integer value greater or equal to 3)
 	// ny: number of rows of the grid (insert an integer value greater or equal to 3)
-	Grid2D (std::size_t nx, std::size_t ny);
+	Grid2D (std::size_t nx, std::size_t ny, ThermalProblem thermalProblem);
 
 	// Method that from returns the index of the point (x,y) of the flat matrix in the vector
 	std::size_t getIndex (std::size_t x, std::size_t y) const;

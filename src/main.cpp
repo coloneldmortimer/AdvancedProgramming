@@ -2,6 +2,7 @@
 #include "../include/source.hpp"
 #include "../include/physical_grid.hpp"
 #include "../include/jacobi.hpp"
+#include "../include/thermal_problem.hpp"
 
 int main (int argc, char* argv[]) {
 	double tolerance;
@@ -22,6 +23,10 @@ int main (int argc, char* argv[]) {
     	return 1;
 	}
 
+	// Jacobi 
+	ThermalProblem thermalProblem(1.6);
+	SolverOptions jacobiOptions(tolerance, sweeps);
+
 	std::cout << "CHECKPOINT 1 - Standard-library baseline" << std::endl;
 
 	// 1 - CREATION AND INITIALIZATION
@@ -41,8 +46,7 @@ int main (int argc, char* argv[]) {
 	// 3 - COMPUTE JACOBI SOLUTION FOR A 9X7 GRID
 	std::cout << "\n3. Jacobi solution for a 9x7 grid and temperature informations" << std::endl;
 	Grid2D gridTwo(9, 7);
-	SolverOptions jacobiOptions(tolerance, sweeps);
-	JacobiSolver gridTwoSolver(jacobiOptions);
+	JacobiSolver gridTwoSolver(thermalProblem, jacobiOptions);
 	gridTwoSolver.solve(gridTwo, unif);
 
 

@@ -33,8 +33,8 @@ grid(std::move(grid)), converged(convergedFlag), iterations(iterations), finalUp
 };
 
 
-JacobiSolver::JacobiSolver(const SolverOptions& jacobiOptions):
-jacobiOptions(jacobiOptions) {
+JacobiSolver::JacobiSolver(const ThermalProblem& thermalProblem, const SolverOptions& jacobiOptions):
+thermalProblem(thermalProblem), jacobiOptions(jacobiOptions) {
     if ( jacobiOptions.maxIterations == 0 ) {
         throw std::invalid_argument("Number of iterations must be a positive integer");
     }
@@ -60,8 +60,16 @@ void JacobiSolver::printInfo(const SolverResult& result) {
 
 SolverResult JacobiSolver::solve(Grid2D& grid, const Source& source) const{
 
+    // Grid limits
     std::size_t nx = grid.getTotColumns();
     std::size_t ny = grid.getTotRows();
+
+    // Thermal problem constants
+    const double L_X = thermalProblem.getLx();
+    const double L_Y = thermalProblem.getLy();
+    const double K = thermalProblem.getK();
+    const double H = thermalProblem.getH();
+    const double T_AMB = thermalProblem.getTAmb();
 
     if(nx < 3 || ny < 3 || this->jacobiOptions.tolerance <= 0 || !std::isfinite(this->jacobiOptions.tolerance) || this->jacobiOptions.maxIterations == 0){
         throw std::invalid_argument("Invalid Jacobi parameters");

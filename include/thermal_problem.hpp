@@ -15,7 +15,7 @@ private:
 
 public:
     ThermalProblem(/*std::unique_ptr<HeatSource> source,*/
-                   double L_X = 1.6,
+                   double L_X,
                    double L_Y = 1.0,
                    double K = 0.45,
                    double H = 10.0,
