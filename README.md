@@ -61,11 +61,11 @@ $$T_{1,1} = T_{\text{amb}} + \frac{600}{2K\left(\frac{1}{\Delta x^2} + \frac{1}{
 
 ## Build & Run
 
-Compile the main executable from the project root using `./scripts/solarPanel_v1.sh` or using:
+Compile the main executable from the project root using `./scripts/solarPanel.sh` or using:
 
 ```bash
 mkdir -p build
-c++ -O2 -Wall -Wextra -pedantic src/*.cpp -Iinclude -o build/solarPanel_v1
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic src/*.cpp -Iinclude -o build/solarPanel
 ```
 
 Run passing `<tolerance>` and `<sweeps>` for the $9 \times 7$ grid Jacobi solver as command-line arguments:

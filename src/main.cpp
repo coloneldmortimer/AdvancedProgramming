@@ -24,8 +24,9 @@ int main (int argc, char* argv[]) {
 	}
 
 	// Jacobi 
-	ThermalProblem thermalProblem(1.6);
+	ThermalProblem thermalProblem;
 	SolverOptions jacobiOptions(tolerance, sweeps);
+	UniformSource uniformSource;
 
 	std::cout << "CHECKPOINT 1 - Standard-library baseline" << std::endl;
 
@@ -38,7 +39,7 @@ int main (int argc, char* argv[]) {
 
 	// 2 - CALCULATION FOR A SIMPLE 3X3 GRID
     std::cout << "\n2. Calculation of the central point temperature." << std::endl;
-    gridOne.computeSMTemperature(unif);
+    gridOne.computeSMTemperature(uniformSource);
 	gridOne.printMatrix();
 
 
@@ -46,8 +47,8 @@ int main (int argc, char* argv[]) {
 	// 3 - COMPUTE JACOBI SOLUTION FOR A 9X7 GRID
 	std::cout << "\n3. Jacobi solution for a 9x7 grid and temperature informations" << std::endl;
 	Grid2D gridTwo(9, 7);
-	JacobiSolver gridTwoSolver(thermalProblem, jacobiOptions);
-	gridTwoSolver.solve(gridTwo, unif);
+	JacobiSolver gridTwoSolver(jacobiOptions);
+	gridTwoSolver.solve(gridTwo, uniformSource);
 
 
 

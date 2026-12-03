@@ -4,7 +4,6 @@
 #include <numeric>
 #include <stdexcept>
 #include <cmath>
-#include <utility>
 #include <fstream>
 #include "../include/thermal_problem.hpp"
 #include "../include/physical_grid.hpp"
@@ -12,7 +11,7 @@
 
 // CONSTRUCTOR
 
-Grid2D::Grid2D (std::size_t nx, std::size_t ny, ThermalProblem thermalProblem):
+Grid2D::Grid2D (std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem):
 nx(nx), ny(ny), thermalProblem(thermalProblem) {	
 	if (!(nx >= 3 && ny >= 3)) {
 		throw std::invalid_argument("Grid dimention must be at least 3x3");
@@ -24,21 +23,6 @@ nx(nx), ny(ny), thermalProblem(thermalProblem) {
 
   const double T_AMB = thermalProblem.getTAmb();  
   data = std::vector<double>(nx * ny, T_AMB);   
-
-
-/*Not necessary 
-	// Initialization of the boundary points
-	for(std::size_t j = 0; j < ny; ++j){
-		if(j == 0 || j == (ny-1)){
-			for(std::size_t i = 0; i < nx; ++i){
-				data[flatToIndex(i,j)] = T_AMB;
-			}
-		} else {
-			data[flatToIndex(0,j)] = T_AMB;
-			data[flatToIndex(nx-1,j)] = T_AMB;
-		}
-	}
-*/
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -33,8 +33,8 @@ grid(std::move(grid)), converged(convergedFlag), iterations(iterations), finalUp
 };
 
 
-JacobiSolver::JacobiSolver(const ThermalProblem& thermalProblem, const SolverOptions& jacobiOptions):
-thermalProblem(thermalProblem), jacobiOptions(jacobiOptions) {
+JacobiSolver::JacobiSolver(const SolverOptions& jacobiOptions, const ThermalProblem& thermalProblem):
+ jacobiOptions(jacobiOptions), thermalProblem(thermalProblem) {
     if ( jacobiOptions.maxIterations == 0 ) {
         throw std::invalid_argument("Number of iterations must be a positive integer");
     }
