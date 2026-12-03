@@ -27,7 +27,7 @@ grid(std::move(grid)), converged(convergedFlag), iterations(iterations), finalUp
         throw std::invalid_argument("Invalid number of iterations: It must be a positive integer");
     }
 
-    if ( finalUpdate <= 0 || !std::isfinite(finalUpdate)) {
+    if ( finalUpdate < 0 || !std::isfinite(finalUpdate)) {
         throw std::invalid_argument("Invalid residual error: It must be positive and finite");
     }
 };
@@ -58,7 +58,7 @@ void JacobiSolver::printInfo(const SolverResult& result) {
     }
 }
 
-SolverResult JacobiSolver::solve(Grid2D& grid, const Source& source) const{
+SolverResult JacobiSolver::solve(Grid2D& grid, const HeatSource& source) const{
 
     // Grid limits
     std::size_t nx = grid.getTotColumns();
@@ -83,8 +83,6 @@ SolverResult JacobiSolver::solve(Grid2D& grid, const Source& source) const{
     Grid2D oldGrid(nx, ny);
     Grid2D newGrid(nx, ny);
 
-    oldGrid = grid;
-
     double dx = L_X / (nx-1);
     double dy = L_Y / (ny-1);
     double ax = K / (dx*dx);
@@ -103,7 +101,7 @@ SolverResult JacobiSolver::solve(Grid2D& grid, const Source& source) const{
                 double right = oldGrid.getValue(i+1, j);
                 double top = oldGrid.getValue(i, j+1);
                 double bottom = oldGrid.getValue(i, j-1);
-                double q = source.getEnergy(i*dx, j*dy);
+                double q = source.value(i*dx, j*dy);
                 
                 double newValue = (q + H*T_AMB +
                     ax*(left+right) + ay*(top+bottom)) / denominator;

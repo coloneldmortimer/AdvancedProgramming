@@ -31,7 +31,7 @@ public:
     // Calculate the solution of the system using the Jacobi method
     // grid: grid to compute
     // source: source to use in the computation
-    SolverResult solve(Grid2D& grid, const Source& source) const;
+    SolverResult solve(Grid2D& grid, const HeatSource& source) const;
 
     // Print the result of a Jacobi execution
     static void printInfo(const SolverResult& result);

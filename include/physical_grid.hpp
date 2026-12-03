@@ -84,7 +84,7 @@ public:
 
 
 	// Compute the temperature of the central point of a simple model (3x3 grid) - Avaiable for 3x3 models only
-	void computeSMTemperature (Source source);	
+	void computeSMTemperature (const HeatSource& source);	
 };
 
 #endif
