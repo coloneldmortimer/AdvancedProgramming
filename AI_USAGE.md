@@ -33,4 +33,4 @@ This document declares the use of generative AI tools during **Checkpoint 1** of
 
 ## 5. Components Completed Without AI Assistance
 
-All core C++ design and implementation in `include/` and `src/`—including `physical_constrains.hpp`, `temperature_info.hpp`, `source.hpp`, `source.cpp`, `physical_grid.hpp`, `physical_grid.cpp`, `jacobi.hpp`, `jacobi.cpp`, `main.cpp`, `validation.cpp`, as well as `scripts/test.sh` and the initial test prototypes—were written by the group members without AI code generation.
+All core C++ design and implementation in `include/` and `src/`—including `thermal_problem.hpp`, `temperature_info.hpp`, `source.hpp`, `source.cpp`, `physical_grid.hpp`, `physical_grid.cpp`, `jacobi.hpp`, `jacobi.cpp`, `main.cpp`, `validation.cpp`, as well as `scripts/test.sh` and the initial test prototypes—were written by the group members without AI code generation.

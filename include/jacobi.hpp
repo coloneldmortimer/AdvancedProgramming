@@ -23,9 +23,10 @@ struct SolverOptions {
 class JacobiSolver {
 private:
     SolverOptions jacobiOptions;
+    ThermalProblem thermalProblem;
 
 public:
-    JacobiSolver(const SolverOptions& jacobiOptions);
+    JacobiSolver(const ThermalProblem& thermalProblem, const SolverOptions& jacobiOptions);
 
     // Calculate the solution of the system using the Jacobi method
     // grid: grid to compute

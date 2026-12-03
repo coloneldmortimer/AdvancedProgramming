@@ -6,14 +6,14 @@
 #include <cmath>
 #include <utility>
 #include <fstream>
-#include "../include/physical_constrains.hpp"
+#include "../include/thermal_problem.hpp"
 #include "../include/physical_grid.hpp"
 
 
 // CONSTRUCTOR
 
-Grid2D::Grid2D (std::size_t nx, std::size_t ny):
-nx(nx), ny(ny) {	
+Grid2D::Grid2D (std::size_t nx, std::size_t ny, ThermalProblem thermalProblem):
+nx(nx), ny(ny), thermalProblem(thermalProblem) {	
 	if (!(nx >= 3 && ny >= 3)) {
 		throw std::invalid_argument("Grid dimention must be at least 3x3");
 	}
@@ -22,7 +22,8 @@ nx(nx), ny(ny) {
         throw std::overflow_error("Grid dimensions are too large");
     }
 
-    data = std::vector<double>(nx * ny, T_AMB);
+  const double T_AMB = thermalProblem.getTAmb();  
+  data = std::vector<double>(nx * ny, T_AMB);   
 
 
 /*Not necessary 
@@ -59,6 +60,9 @@ std::size_t Grid2D::sparseToIndex(std::size_t i, std::size_t j) const {
 }
 
 std::size_t Grid2D::coordinatesToIndex(double x, double y) const {
+    const double L_X = thermalProblem.getLx();
+    const double L_Y = thermalProblem.getLy();
+
 	if (x < 0 || x > L_X || y < 0 || y > L_Y) {
         throw std::out_of_range("Coordinates out of range");
     }
@@ -74,6 +78,9 @@ std::size_t Grid2D::coordinatesToIndex(double x, double y) const {
 
 
 std::pair<double, double> Grid2D::flatToCoordinates(std::size_t i, std::size_t j) const {
+    const double L_X = thermalProblem.getLx();
+    const double L_Y = thermalProblem.getLy();
+
 	if (i >= nx || j >= ny) {
         throw std::out_of_range("Flat coordinates out of range");
     }
@@ -218,6 +225,8 @@ TemperatureInfo Grid2D::getMaxTemperature() const{
 }
 
 double Grid2D::getDeltaTemperature() const{
+    const double T_AMB = thermalProblem.getTAmb();
+
 	return this->getMaxTemperature().value - T_AMB;
 }
 
@@ -237,6 +246,10 @@ void Grid2D::printTemperatureInfo() const{
 // SIMPLE MODEL SOLUTION
 
 void Grid2D::computeSMTemperature (const HeatSource& source) {
+    const double K = thermalProblem.getK();
+    const double H = thermalProblem.getH();
+    const double T_AMB = thermalProblem.getTAmb();
+
 	if (this->nx == 3 && this->ny == 3){
 		this->setValue(
 			1,
