@@ -5,7 +5,7 @@
 #include <limits>
 #include "../include/jacobi.hpp"
 #include "../include/source.hpp"
-#include "../include/physical_constrains.hpp"
+#include "../include/thermal_problem.hpp"
 #include "../include/physical_grid.hpp"
 
 

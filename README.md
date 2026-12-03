@@ -9,7 +9,7 @@ Develop a C++ program for computing the steady-state temperature of a simplified
 ## Repository Structure
 
 - `include/`
-  - `physical_constrains.hpp`: Physical constants (`L_X`, `L_Y`, `K`, `H`, `T_AMB`).
+  - `thermal_problem.hpp`: Physical constants (`L_X`, `L_Y`, `K`, `H`, `T_AMB`).
   - `temperature_info.hpp`: `TemperatureInfo` struct storing a temperature value and its flat index.
   - `source.hpp`: `Source` class representing the heat source (`unif` for the uniform $600\text{ W/m}^2$ source, `hot` for the hotspot source).
   - `physical_grid.hpp`: `Grid2D` class managing the 2D grid, coordinate conversions, diagnostics, and CSV output.

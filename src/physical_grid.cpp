@@ -6,7 +6,7 @@
 #include <cmath>
 #include <utility>
 #include <fstream>
-#include "../include/physical_constrains.hpp"
+#include "../include/thermal_problem.hpp"
 #include "../include/physical_grid.hpp"
 
 
