@@ -46,6 +46,7 @@ JacobiSolver::JacobiSolver(const SolverOptions& jacobiOptions, const ThermalProb
 
 
 void JacobiSolver::printInfo(const SolverResult& result) {
+    result.grid.printMatrix();
     std::cout << "\nJacobi execution informations:";
     if (result.converged == true) {
         std::cout << "\nSolution calculated in "
@@ -101,7 +102,7 @@ SolverResult JacobiSolver::solve(Grid2D& grid, const HeatSource& source) const{
                 double right = oldGrid.getValue(i+1, j);
                 double top = oldGrid.getValue(i, j+1);
                 double bottom = oldGrid.getValue(i, j-1);
-                double q = source.value(i*dx, j*dy);
+                double q = source.value(i*dx, j*dy, thermalProblem);
                 
                 double newValue = (q + H*T_AMB +
                     ax*(left+right) + ay*(top+bottom)) / denominator;

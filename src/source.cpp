@@ -3,8 +3,9 @@
 #include "../include/thermal_problem.hpp"
 #include <cmath>
 
-//check coordinates
-static void checkCoordinates(double x, double y, ThermalProblem thermalProblem = ThermalProblem()){
+// SUPPORT FUNCTIONS -----------------------------------------------------------
+// Function to check coordinates
+static void checkCoordinates(double x, double y, const ThermalProblem& thermalProblem){
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();
 
@@ -16,35 +17,36 @@ static void checkCoordinates(double x, double y, ThermalProblem thermalProblem =
     }
 }
 
-//unifrom source
+
+// CLASS MEMBERS ---------------------------------------------------------------
+// Unifrom source
 UniformSource::UniformSource(double energy): energy(energy){
     if (energy <=0 || !std::isfinite(energy)){
         throw std::invalid_argument("Energy must be positive and finite");
     }
 }
 
-double UniformSource::value(double x, double y) const {
-     checkCoordinates(x,y);
+double UniformSource::value(double x, double y, const ThermalProblem& thermalProblem) const {
+     checkCoordinates(x,y, thermalProblem);
      return energy;
 }
 
-//Hot spot source
+// Hot spot source
 
-double HotSpotSource::value(double x, double y) const {
-    checkCoordinates(x,y);
+double HotSpotSource::value(double x, double y, const ThermalProblem& thermalProblem) const {
+    checkCoordinates(x,y, thermalProblem);
     if (x>=0.60 && x<=1.00 && y>=0.35 && y<=0.65) {return 1200.0;}
     return 600.0;
 }
 
-/*
-//manufactured source 
-double ManufacturedSource::value(double x, double y) const{
+// Manufactured source 
+double ManufacturedSource::value(double x, double y, const ThermalProblem& thermalProblem) const{
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();
     const double K = thermalProblem.getK();
     const double H = thermalProblem.getH();
 
-    checkCoordinates(x,y);
+    checkCoordinates(x,y, thermalProblem);
     const double pi= std::acos(-1.0);
     double sx = std::sin(pi*x/L_X);
     double sy = std::sin(pi*y/L_Y);
@@ -52,4 +54,4 @@ double ManufacturedSource::value(double x, double y) const{
     double coefficient = K * (pi*pi / (L_X * L_X) + pi*pi / (L_Y * L_Y)) + H;
     return coefficient * 20.0 * sx * sy;
 }
-*/
+

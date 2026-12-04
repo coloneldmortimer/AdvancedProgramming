@@ -229,7 +229,7 @@ void Grid2D::printTemperatureInfo() const{
 
 // SIMPLE MODEL SOLUTION
 
-void Grid2D::computeSMTemperature (const HeatSource& source) {
+void Grid2D::computeSMTemperature(const HeatSource& source, const ThermalProblem& thermalProblem) {
     const double K = thermalProblem.getK();
     const double H = thermalProblem.getH();
     const double T_AMB = thermalProblem.getTAmb();
@@ -238,7 +238,7 @@ void Grid2D::computeSMTemperature (const HeatSource& source) {
 		this->setValue(
 			1,
 			1,
-			T_AMB + (source.value(0.8, 0.5))
+			T_AMB + (source.value(0.8, 0.5, thermalProblem))
 			/ (2 * K * ((1.0 / (0.8 * 0.8)) + (1.0 / (0.5 * 0.5))) + H)
 		);
 	} else {
