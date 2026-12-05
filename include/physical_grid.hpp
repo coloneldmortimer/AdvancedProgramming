@@ -58,7 +58,7 @@ public:
 	void printMatrix() const;
 
 	// Method to generate a CSV file with matrix data
-	void generateCSV() const;
+	void generateCSV(const std::string filename) const;
 
 
 

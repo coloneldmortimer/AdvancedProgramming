@@ -7,6 +7,7 @@
 #include <fstream>
 #include "../include/thermal_problem.hpp"
 #include "../include/physical_grid.hpp"
+#include "../include/validation.hpp"
 
 
 // CONSTRUCTOR
@@ -142,10 +143,13 @@ void Grid2D::printMatrix() const {
 	}
 }
 
-void Grid2D::generateCSV() const {
+void Grid2D::generateCSV(const std::string filename) const {
+
+	validateOutputFile(filename);
+
 	std::cout << "Creating/opening the CSV file..." << std::endl;
 
-    std::ofstream csvFile("output/panelTemperature.csv");
+    std::ofstream csvFile("output/" + filename);
 	if (!csvFile) {
         throw std::runtime_error("Unable to create/open CSV file");
     } else {

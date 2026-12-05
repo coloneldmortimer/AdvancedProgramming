@@ -1,17 +1,7 @@
 #include <iostream>
 
 #include "../include/CLI_manager.hpp"
-
-void validateOutputFile(const std::string& filename) {
-    const std::string extension = ".csv";
-
-    if (filename.size() < extension.size() ||
-        filename.substr(filename.size() - extension.size()) != extension) {
-        throw std::invalid_argument(
-            "Output filename must have the .csv extension"
-        );
-    }
-}
+#include "../include/validation.hpp"
 
 // Manage the parsing of arguments
 ProgramOptions parseArguments(int argc, char* argv[]) {

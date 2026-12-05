@@ -21,10 +21,17 @@ int main(int argc, char* argv[]) {
 		// Solution
 		std::cout << "\nJacobi solution for a " << options.nx << "x" << options.ny << " grid with " 
 			  << options.sourceType << " heat source:" << std::endl;
+
+		// Create grid and set jacobi solver
 		Grid2D gridThree(options.nx, options.ny);
         JacobiSolver gridSolver(jacobiOptions);
-	
-		gridSolver.printInfo(gridSolver.solve(gridThree, *source));
+
+		// Calculate solution
+		SolverResult jacobiResult = gridSolver.solve(gridThree, *source);
+
+		// Print informations and generate csv file
+		gridSolver.printInfo(jacobiResult);
+		jacobiResult.grid.generateCSV(options.outputFile);
 
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << '\n';
