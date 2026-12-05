@@ -1,5 +1,6 @@
 #include <iostream>
 #include "../include/source.hpp"
+#include <memory>
 #include "../include/physical_grid.hpp"
 #include "../include/jacobi.hpp"
 #include "../include/thermal_problem.hpp"
