@@ -25,11 +25,11 @@ int main(int argc, char* argv[]) {
 			  << options.sourceType << " heat source:" << std::endl;
 
 		// Create grid and set jacobi solver
-		Grid2D gridThree(options.nx, options.ny);
+		Grid2D grid(options.nx, options.ny, thermalProblem);
         JacobiSolver gridSolver(jacobiOptions);
 
 		// Calculate solution
-		SolverResult jacobiResult = gridSolver.solve(gridThree, *source);
+		SolverResult jacobiResult = gridSolver.solve(grid, *source);
 
 		// Print informations and generate csv file
 		gridSolver.printInfo(jacobiResult);

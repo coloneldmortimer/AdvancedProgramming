@@ -82,8 +82,8 @@ SolverResult JacobiSolver::solve(Grid2D& grid, const HeatSource& source) const{
        !std::isfinite(L_Y) || !std::isfinite(T_AMB)){
         throw std::invalid_argument("Invalid physical parameters");
     }
-    Grid2D oldGrid(nx, ny);
-    Grid2D newGrid(nx, ny);
+    Grid2D oldGrid(nx, ny, this->thermalProblem);
+    Grid2D newGrid(nx, ny, this->thermalProblem);
 
     double dx = L_X / (nx-1);
     double dy = L_Y / (ny-1);
