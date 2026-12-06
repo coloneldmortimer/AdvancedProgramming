@@ -75,12 +75,12 @@ cmake --build build
 ```
 
 ### Execution
-The executable can be executed with default parameters with:
+The executable can be executed using default parameters with:
 ```bash
 ./build/solar_panel
 ```
 
-Or by specifing one or more parameters, for example:
+Or by specifing one or more parameters as following:
 ```bash
 ./build/solar_panel --nx 17 --ny 11 --source manufactured \                              
             --tolerance 1e-10 --max-iterations 100000 \
@@ -109,7 +109,7 @@ The program writes `output/panelTemperature.csv` with header `x,y,temperature` a
 
 ## Tests
 
-Checkpoint 1 tests are located in `tests/CH1_tests.cpp` and use `<cassert>` (with `#undef NDEBUG` so checks remain active under `-O2`):
+Checkpoint 1 tests are located in `tests/tests.cpp` and use `<cassert>` (with `#undef NDEBUG` so checks remain active under `-O2`):
 
 1. **Indexing and boundary values (`test_indexing_and_boundaries`):** Verifies grid dimensions, row-major indexing (`j * nx + i`), boundary initialization to `T_AMB`, and isolated reads/writes via `setValue` / `getValue`.
 2. **One Jacobi update (`test_one_jacobi_update`):** Verifies the $3 \times 3$ Jacobi solution against the closed-form value while preserving `T_AMB` on boundaries (run with `maxIterations = 2` since the initial interior value is `0`, so the first sweep computes the exact value and the second sweep confirms a `0` residual update).
