@@ -27,7 +27,10 @@ void test_indexing_and_boundaries() {
     // Test flat matrix dimension
     const std::size_t nx = 4;
     const std::size_t ny = 3;
-    Grid2D test_grid(nx, ny);
+    ThermalProblem problem;
+    const double T_AMB = problem.getTAmb();
+
+    Grid2D test_grid(nx, ny, problem);
 
     assert(test_grid.getTotColumns() == nx);
     assert(test_grid.getTotRows() == ny);
@@ -55,7 +58,16 @@ void test_indexing_and_boundaries() {
 void test_one_jacobi_update() {
     
     // Test jacobi solver one the 3x3 case
-    Grid2D test_grid(3, 3);
+    ThermalProblem problem;
+    UniformSource source;
+
+    Grid2D test_grid(3, 3, problem);
+
+    const double L_X = problem.getLx();
+    const double L_Y = problem.getLy();
+    const double K = problem.getK();
+    const double H = problem.getH();
+    const double T_AMB = problem.getTAmb();
     const double dx = L_X / 2.0; // 0.8
     const double dy = L_Y / 2.0; // 0.5
     const double expected =
@@ -63,10 +75,16 @@ void test_one_jacobi_update() {
 
     // Note that the maximum number of iterations has been set to 2.
     // This is because after the first iteration the residual error is the
-    // difference between the central value of the initial matrix (which is 0) 
+    // difference between the central value of the initial matrix (which is T_AMB) 
     // and the central value of the processed one (which is 338.133).
-    // So, a second iteration is needed by the method to obtain a residual error of 0.
-    getJacobiSolution(test_grid, 1e-10, 2);
+    // A second iteration is needed to obtain a maximum temperature update of 0
+    SolverOptions options(1e-10, 2);
+    JacobiSolver solver(options, problem);
+
+    SolverResult result = solver.solve(test_grid, source);
+
+    assert(result.converged);
+    assert(result.iterations == 2);
 
     assert(std::abs(test_grid.getValue(1, 1) - expected) < 1e-12);
     assert(test_grid.getValue(0, 0) == T_AMB);
@@ -78,8 +96,18 @@ void test_one_jacobi_update() {
 void test_convergence_and_invalid_input() {
 
     // Test jacobi solution for 9x7 matrix dimension case
-    Grid2D test_grid(9, 7);
-    getJacobiSolution(test_grid, 1e-10, 100000);
+    ThermalProblem problem;
+    const double T_AMB = problem.getTAmb();
+    UniformSource source;
+
+    Grid2D test_grid(9, 7, problem);
+
+    SolverOptions options(1e-10, 100000);
+    JacobiSolver solver(options, problem);
+
+    SolverResult result = solver.solve(test_grid, source);
+
+    assert(result.converged);
 
     // Test if elements of the matrix are defined,
     // if boundaries are set to T_AMB
@@ -111,19 +139,37 @@ void test_convergence_and_invalid_input() {
     }));
 
     // Test invalid inputs in Jacobi
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, 0.0, 100); }));
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, -1e-5, 100); }));
-    assert(throws<std::invalid_argument>([&] {
-        getJacobiSolution(test_grid, std::numeric_limits<double>::quiet_NaN(), 100);
+    assert(throws<std::invalid_argument>([] {
+    SolverOptions bad(0.0, 100);
+}));
+
+    assert(throws<std::invalid_argument>([] {
+    SolverOptions bad(-1e-5, 100);
     }));
-    assert(throws<std::invalid_argument>([&] { getJacobiSolution(test_grid, 1e-10, 0); }));
+
+    assert(throws<std::invalid_argument>([] {
+    SolverOptions bad(
+        std::numeric_limits<double>::quiet_NaN(), 100
+    );
+    }));
+
+    assert(throws<std::invalid_argument>([] {
+    SolverOptions bad(1e-10, 0);
+    }));
 }
 
 
 // TEST 4 - Hand-computed 3x3 case
+
+// TEST 4 - Hand-computed 3x3 case
 void test_3x3_hand_computed() {
-    Grid2D test_grid(3, 3);
-    test_grid.computeSMTemperature(unif);
+
+    ThermalProblem problem;
+    const double T_AMB = problem.getTAmb();
+    UniformSource source;
+
+    Grid2D test_grid(3, 3, problem);
+    test_grid.computeSMTemperature(source, problem);
 
     assert(std::abs(test_grid.getValue(1, 1) - 338.1333403) < 1e-7);
 
@@ -135,15 +181,19 @@ void test_3x3_hand_computed() {
         }
     }
 
-    Grid2D test_grid_two(4, 4);
-    assert(throws<std::runtime_error>([&] { test_grid_two.computeSMTemperature(unif); }));
+    Grid2D test_grid_two(4, 4, problem);
+
+    assert(throws<std::runtime_error>([&] {
+        test_grid_two.computeSMTemperature(source, problem);
+    }));
 }
+
 
 int main() {
     test_indexing_and_boundaries();
-    test_one_jacobi_update();/*
+    test_one_jacobi_update();
     test_convergence_and_invalid_input();
-    test_3x3_hand_computed();*/
+    test_3x3_hand_computed();
 
     std::cout << "All 4 tests passed.\n";
     return 0;

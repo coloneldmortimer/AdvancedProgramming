@@ -1,4 +1,7 @@
 #include <iostream>
+#include <cmath>
+#include <cstdlib>
+#include <stdexcept>
 
 #include "../include/CLI_manager.hpp"
 #include "../include/validation.hpp"
