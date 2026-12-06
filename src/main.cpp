@@ -7,6 +7,7 @@
 #include "thermal_problem.hpp"
 #include "CLI_manager.hpp"
 #include "source_factory.hpp"
+#include "manufactured_error_analysis.hpp"
 
 int main(int argc, char* argv[]) {
     try {
@@ -33,6 +34,13 @@ int main(int argc, char* argv[]) {
 
 		// Print Jacobi execution informations
 		gridSolver.printInfo(jacobiResult);
+
+		// If source is manufactured print information about error norms
+		if (options.sourceType == "manufactured" && jacobiResult.converged) {
+    		ErrorNorms err = computeManufacturedErrors(jacobiResult.grid, thermalProblem);
+    		std::cout << "Manufactured errors -> E2: " << err.e2
+            << " K, E_inf: " << err.eInf << " K\n";
+		}
 
 		// If Jacobi converged generate .csv file
 		if (jacobiResult.converged) {

@@ -1,4 +1,7 @@
-#include <iostream>    
+#ifndef CLI_MANAGER_HPP
+#define CLI_MANAGER_HPP
+
+#include <string>
 
 struct ProgramOptions {
     std::size_t nx = 65;
@@ -14,3 +17,5 @@ ProgramOptions parseArguments(int argc, char* argv[]);
 
 // Print help informations
 void printHelp();
+
+#endif

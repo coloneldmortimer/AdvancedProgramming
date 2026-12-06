@@ -1,5 +1,6 @@
 #include <stdexcept>
 #include <string>
+#include <memory>
 
 #include "source_factory.hpp"
 #include "source.hpp"
@@ -8,15 +9,15 @@
 std::unique_ptr<HeatSource> createSource(const ProgramOptions& options) {
 
     if (options.sourceType == "uniform") {
-        return std::unique_ptr<HeatSource>(new UniformSource(600.0));
+        return std::make_unique<UniformSource>(600.0);
     }
 
     if (options.sourceType == "hotspot") {
-        return std::unique_ptr<HeatSource>(new HotSpotSource());
+        return std::make_unique<HotSpotSource>();
     }
 
     if (options.sourceType == "manufactured") {
-        return std::unique_ptr<HeatSource>(new ManufacturedSource());
+        return std::make_unique<ManufacturedSource>();
     }
 
     throw std::invalid_argument(

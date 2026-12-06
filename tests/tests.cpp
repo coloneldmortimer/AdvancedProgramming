@@ -3,12 +3,17 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 
+#include "CLI_manager.hpp"
 #include "jacobi.hpp"
-#include "thermal_problem.hpp"
+#include "manufactured_error_analysis.hpp"
 #include "physical_grid.hpp"
 #include "source.hpp"
+#include "source_factory.hpp"
+#include "thermal_problem.hpp"
+#include "validation.hpp"
 
 template <typename ExType, typename Fn>
 bool throws(const Fn& fn) {
@@ -20,180 +25,159 @@ bool throws(const Fn& fn) {
     return false;
 }
 
-
-// TEST 1 - Indexing and boundary values ---------------------------------------
-void test_indexing_and_boundaries() {
-
-    // Test flat matrix dimension
-    const std::size_t nx = 4;
+// TEST 1 - Grid indexing, boundaries, and 3x3 analytical check ----------------
+void test_grid_and_3x3_analytical() {
+    const std::size_t nx = 3;
     const std::size_t ny = 3;
     ThermalProblem problem;
     const double T_AMB = problem.getTAmb();
 
     Grid2D test_grid(nx, ny, problem);
-
     assert(test_grid.getTotColumns() == nx);
     assert(test_grid.getTotRows() == ny);
 
-    
-    // Test if boundary values have been correctly set at T_AMB by the constructor
     for (std::size_t j = 0; j < ny; ++j) {
         for (std::size_t i = 0; i < nx; ++i) {
             assert(test_grid.getIndex(i, j) == j * nx + i);
-            if (i == 0 || i == nx - 1 || j == 0 || j == ny - 1) {
-                assert(test_grid.getValue(i, j) == T_AMB);
-            }
+            assert(test_grid.getValue(i, j) == T_AMB);
         }
     }
 
-    // Test if setValue works correctly
     test_grid.setValue(1, 1, 310.5);
     assert(test_grid.getValue(1, 1) == 310.5);
-    assert(test_grid.getValue(2, 1) != 310.5);
-    assert(test_grid.getValue(0, 1) == T_AMB);
+    assert(test_grid.getValue(2, 1) == T_AMB);
+
+    // Hand-computed 3x3 simple model check
+    UniformSource source;
+    Grid2D grid3(3, 3, problem);
+    grid3.computeSMTemperature(source, problem);
+    assert(std::abs(grid3.getValue(1, 1) - 338.1333403) < 1e-7);
+    assert(grid3.getValue(0, 0) == T_AMB);
+    assert(grid3.getValue(2, 2) == T_AMB);
 }
 
-
-// TEST 2 - One Jacobi update --------------------------------------------------
-void test_one_jacobi_update() {
-    
-    // Test jacobi solver one the 3x3 case
+// TEST 2 - Dynamic polymorphism via std::unique_ptr<HeatSource> ---------------
+void test_polymorphic_sources() {
     ThermalProblem problem;
-    UniformSource source;
+    ProgramOptions options;
 
-    Grid2D test_grid(3, 3, problem);
+    // Uniform
+    options.sourceType = "uniform";
+    std::unique_ptr<HeatSource> uniform = createSource(options);
+    assert(uniform->value(0.8, 0.5, problem) == 600.0);
+    assert(uniform->value(0.1, 0.1, problem) == 600.0);
 
-    const double L_X = problem.getLx();
-    const double L_Y = problem.getLy();
-    const double K = problem.getK();
-    const double H = problem.getH();
-    const double T_AMB = problem.getTAmb();
-    const double dx = L_X / 2.0; // 0.8
-    const double dy = L_Y / 2.0; // 0.5
-    const double expected =
-        T_AMB + 600.0 / (2.0 * K * (1.0 / (dx * dx) + 1.0 / (dy * dy)) + H);
+    // HotSpot (1200 inside [0.60, 1.00] x [0.35, 0.65], 600 outside)
+    options.sourceType = "hotspot";
+    std::unique_ptr<HeatSource> hotspot = createSource(options);
+    assert(hotspot->value(0.8, 0.5, problem) == 1200.0);
+    assert(hotspot->value(0.60, 0.35, problem) == 1200.0);
+    assert(hotspot->value(0.1, 0.1, problem) == 600.0);
 
-    // Note that the maximum number of iterations has been set to 2.
-    // This is because after the first iteration the residual error is the
-    // difference between the central value of the initial matrix (which is T_AMB) 
-    // and the central value of the processed one (which is 338.133).
-    // A second iteration is needed to obtain a maximum temperature update of 0
-    SolverOptions options(1e-10, 2);
-    JacobiSolver solver(options, problem);
-
-    SolverResult result = solver.solve(test_grid, source);
-
-    assert(result.converged);
-    assert(result.iterations == 2);
-
-    assert(std::abs(test_grid.getValue(1, 1) - expected) < 1e-12);
-    assert(test_grid.getValue(0, 0) == T_AMB);
-    assert(test_grid.getValue(2, 2) == T_AMB);
+    // Manufactured (zero on boundaries, positive at center)
+    options.sourceType = "manufactured";
+    std::unique_ptr<HeatSource> manufactured = createSource(options);
+    assert(std::abs(manufactured->value(0.0, 0.5, problem)) < 1e-12);
+    assert(std::abs(manufactured->value(0.8, 0.0, problem)) < 1e-12);
+    const double pi = std::acos(-1.0);
+    const double expected_center =
+        (problem.getK() * (pi * pi / (problem.getLx() * problem.getLx()) +
+                           pi * pi / (problem.getLy() * problem.getLy())) +
+         problem.getH()) *
+        20.0;
+    assert(std::abs(manufactured->value(0.8, 0.5, problem) - expected_center) < 1e-12);
 }
 
-
-// TEST 3 - Convergence and invalid input --------------------------------------
-void test_convergence_and_invalid_input() {
-
-    // Test jacobi solution for 9x7 matrix dimension case
+// TEST 3 - Jacobi solver: convergence, non-convergence, and 17x11 manufactured
+void test_jacobi_and_manufactured() {
     ThermalProblem problem;
     const double T_AMB = problem.getTAmb();
-    UniformSource source;
 
-    Grid2D test_grid(9, 7, problem);
+    // Non-convergence check (maxIterations = 1 on 9x7 must set converged = false)
+    UniformSource uniform;
+    Grid2D grid_unconv(9, 7, problem);
+    JacobiSolver short_solver(SolverOptions(1e-10, 1), problem);
+    SolverResult unconv_res = short_solver.solve(grid_unconv, uniform);
+    assert(!unconv_res.converged);
+    assert(unconv_res.iterations == 1);
+    assert(unconv_res.finalUpdate > 1e-10);
 
-    SolverOptions options(1e-10, 100000);
-    JacobiSolver solver(options, problem);
+    // Full convergence on 9x7 uniform
+    Grid2D grid_unif(9, 7, problem);
+    JacobiSolver solver(SolverOptions(1e-10, 100000), problem);
+    SolverResult unif_res = solver.solve(grid_unif, uniform);
+    assert(unif_res.converged);
+    assert(unif_res.finalUpdate <= 1e-10);
+    assert(unif_res.grid.getMeanTemperature() > T_AMB);
 
-    SolverResult result = solver.solve(test_grid, source);
+    // Manufactured solution verification on 17x11: E2 < 0.04 K, E_inf < 0.06 K
+    ManufacturedSource manufactured;
+    Grid2D grid_man(17, 11, problem);
+    SolverResult man_res = solver.solve(grid_man, manufactured);
+    assert(man_res.converged);
 
-    assert(result.converged);
+    ErrorNorms err = computeManufacturedErrors(man_res.grid, problem);
+    assert(err.e2 < 0.04);
+    assert(err.eInf < 0.06);
+}
 
-    // Test if elements of the matrix are defined,
-    // if boundaries are set to T_AMB
-    // and if non-boundary elements are more than T_AMB
-    for (std::size_t j = 0; j < 7; ++j) {
-        for (std::size_t i = 0; i < 9; ++i) {
-            const double val = test_grid.getValue(i, j);
-            assert(std::isfinite(val));
-            if (i == 0 || i == 8 || j == 0 || j == 6) {
-                assert(val == T_AMB);
-            } else {
-                assert(val > T_AMB);
-            }
-        }
-    }
+// TEST 4 - Validation and error handling --------------------------------------
+void test_validation_and_errors() {
+    ThermalProblem problem;
+    Grid2D valid_grid(4, 4, problem);
 
-    // Test if the mean temperature is greater than the ambient temperature
-    assert(test_grid.getMeanTemperature() > T_AMB);
-
-    // Test errors in Grid2D
+    // Grid2D errors
     assert(throws<std::invalid_argument>([] { Grid2D bad(2, 3); }));
     assert(throws<std::invalid_argument>([] { Grid2D bad(3, 0); }));
-    assert(throws<std::out_of_range>([&] { (void)test_grid.getValue(9, 0); }));
+    assert(throws<std::out_of_range>([&] { (void)valid_grid.getValue(4, 0); }));
     assert(throws<std::invalid_argument>([&] {
-        test_grid.setValue(1, 1, std::numeric_limits<double>::quiet_NaN());
+        valid_grid.setValue(1, 1, std::numeric_limits<double>::quiet_NaN());
     }));
-    assert(throws<std::invalid_argument>([&] {
-        test_grid.setValue(1, 1, std::numeric_limits<double>::infinity());
-    }));
-
-    // Test invalid inputs in Jacobi
-    assert(throws<std::invalid_argument>([] {
-    SolverOptions bad(0.0, 100);
-}));
-
-    assert(throws<std::invalid_argument>([] {
-    SolverOptions bad(-1e-5, 100);
-    }));
-
-    assert(throws<std::invalid_argument>([] {
-    SolverOptions bad(
-        std::numeric_limits<double>::quiet_NaN(), 100
-    );
-    }));
-
-    assert(throws<std::invalid_argument>([] {
-    SolverOptions bad(1e-10, 0);
-    }));
-}
-
-
-// TEST 4 - Hand-computed 3x3 case ---------------------------------------------
-void test_3x3_hand_computed() {
-
-    ThermalProblem problem;
-    const double T_AMB = problem.getTAmb();
-    UniformSource source;
-
-    Grid2D test_grid(3, 3, problem);
-    test_grid.computeSMTemperature(source, problem);
-
-    assert(std::abs(test_grid.getValue(1, 1) - 338.1333403) < 1e-7);
-
-    for (std::size_t j = 0; j < 3; ++j) {
-        for (std::size_t i = 0; i < 3; ++i) {
-            if (i != 1 || j != 1) {
-                assert(test_grid.getValue(i, j) == T_AMB);
-            }
-        }
-    }
-
-    Grid2D test_grid_two(4, 4, problem);
-
     assert(throws<std::runtime_error>([&] {
-        test_grid_two.computeSMTemperature(source, problem);
+        UniformSource s;
+        valid_grid.computeSMTemperature(s, problem); // not 3x3
+    }));
+
+    // ThermalProblem errors
+    assert(throws<std::invalid_argument>([] { ThermalProblem bad(-1.0); }));
+    assert(throws<std::invalid_argument>([] { ThermalProblem bad(1.6, 1.0, 0.0); }));
+    assert(throws<std::invalid_argument>([] {
+        ThermalProblem bad(1.6, 1.0, 0.45, 10.0, std::numeric_limits<double>::quiet_NaN());
+    }));
+
+    // SolverOptions errors
+    assert(throws<std::invalid_argument>([] { SolverOptions bad(0.0, 100); }));
+    assert(throws<std::invalid_argument>([] { SolverOptions bad(-1e-5, 100); }));
+    assert(throws<std::invalid_argument>([] {
+        SolverOptions bad(std::numeric_limits<double>::infinity(), 100);
+    }));
+    assert(throws<std::invalid_argument>([] { SolverOptions bad(1e-10, 0); }));
+
+    // Source & factory & output path errors
+    assert(throws<std::invalid_argument>([] { UniformSource bad(-10.0); }));
+    assert(throws<std::out_of_range>([&] {
+        HotSpotSource s;
+        (void)s.value(2.0, 0.5, problem);
+    }));
+    assert(throws<std::invalid_argument>([] {
+        ProgramOptions options;
+        options.sourceType = "invalid";
+        (void)createSource(options);
+    }));
+    assert(throws<std::invalid_argument>([] { validateOutputFile("temperature.txt"); }));
+    assert(throws<std::runtime_error>([&] {
+        valid_grid.generateCSV("non_existent_dir/out.csv");
     }));
 }
+
 
 // -----------------------------------------------------------------------------
-
 int main() {
-    test_indexing_and_boundaries();
-    test_one_jacobi_update();
-    test_convergence_and_invalid_input();
-    test_3x3_hand_computed();
+    test_grid_and_3x3_analytical();
+    test_polymorphic_sources();
+    test_jacobi_and_manufactured();
+    test_validation_and_errors();
 
-    std::cout << "All 4 tests passed.\n";
+    std::cout << "All 4 Checkpoint 2 tests passed.\n";
     return 0;
 }

@@ -6,6 +6,7 @@ project(SolarPanel LANGUAGES CXX)
 add_library(solar_panel_lib STATIC
     src/CLI_manager.cpp
     src/jacobi.cpp
+    src/manufactured_error_analysis.cpp
     src/physical_grid.cpp
     src/source.cpp
     src/source_factory.cpp
