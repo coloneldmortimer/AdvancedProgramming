@@ -31,9 +31,13 @@ int main(int argc, char* argv[]) {
 		// Calculate solution
 		SolverResult jacobiResult = gridSolver.solve(grid, *source);
 
-		// Print informations and generate csv file
+		// Print Jacobi execution informations
 		gridSolver.printInfo(jacobiResult);
-		jacobiResult.grid.generateCSV(options.outputFile);
+
+		// If Jacobi converged generate .csv file
+		if (jacobiResult.converged) {
+			jacobiResult.grid.generateCSV(options.outputFile);
+		}
 
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << '\n';
