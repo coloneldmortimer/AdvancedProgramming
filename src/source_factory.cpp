@@ -1,9 +1,9 @@
-#include "../include/source_factory.hpp"
-#include "../include/source.hpp"
-#include "../include/CLI_manager.hpp"
-
 #include <stdexcept>
 #include <string>
+
+#include "source_factory.hpp"
+#include "source.hpp"
+#include "CLI_manager.hpp"
 
 std::unique_ptr<HeatSource> createSource(const ProgramOptions& options) {
 

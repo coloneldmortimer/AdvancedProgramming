@@ -5,10 +5,10 @@
 #include <limits>
 #include <stdexcept>
 
-#include "../include/jacobi.hpp"
-#include "../include/thermal_problem.hpp"
-#include "../include/physical_grid.hpp"
-#include "../include/source.hpp"
+#include "jacobi.hpp"
+#include "thermal_problem.hpp"
+#include "physical_grid.hpp"
+#include "source.hpp"
 
 template <typename ExType, typename Fn>
 bool throws(const Fn& fn) {
@@ -21,7 +21,7 @@ bool throws(const Fn& fn) {
 }
 
 
-// TEST 1 - Indexing and boundary values
+// TEST 1 - Indexing and boundary values ---------------------------------------
 void test_indexing_and_boundaries() {
 
     // Test flat matrix dimension
@@ -54,7 +54,7 @@ void test_indexing_and_boundaries() {
 }
 
 
-// TEST 2 - One Jacobi update
+// TEST 2 - One Jacobi update --------------------------------------------------
 void test_one_jacobi_update() {
     
     // Test jacobi solver one the 3x3 case
@@ -92,7 +92,7 @@ void test_one_jacobi_update() {
 }
 
 
-// TEST 3 - Convergence and invalid input
+// TEST 3 - Convergence and invalid input --------------------------------------
 void test_convergence_and_invalid_input() {
 
     // Test jacobi solution for 9x7 matrix dimension case
@@ -159,9 +159,7 @@ void test_convergence_and_invalid_input() {
 }
 
 
-// TEST 4 - Hand-computed 3x3 case
-
-// TEST 4 - Hand-computed 3x3 case
+// TEST 4 - Hand-computed 3x3 case ---------------------------------------------
 void test_3x3_hand_computed() {
 
     ThermalProblem problem;
@@ -188,6 +186,7 @@ void test_3x3_hand_computed() {
     }));
 }
 
+// -----------------------------------------------------------------------------
 
 int main() {
     test_indexing_and_boundaries();

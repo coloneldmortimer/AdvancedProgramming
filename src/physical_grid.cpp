@@ -5,9 +5,10 @@
 #include <stdexcept>
 #include <cmath>
 #include <fstream>
-#include "../include/thermal_problem.hpp"
-#include "../include/physical_grid.hpp"
-#include "../include/validation.hpp"
+
+#include "thermal_problem.hpp"
+#include "physical_grid.hpp"
+#include "validation.hpp"
 
 
 // CONSTRUCTOR

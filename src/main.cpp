@@ -1,11 +1,12 @@
 #include <iostream>
-#include "../include/source.hpp"
 #include <memory>
-#include "../include/physical_grid.hpp"
-#include "../include/jacobi.hpp"
-#include "../include/thermal_problem.hpp"
-#include "../include/CLI_manager.hpp"
-#include "../include/source_factory.hpp"
+
+#include "source.hpp"
+#include "physical_grid.hpp"
+#include "jacobi.hpp"
+#include "thermal_problem.hpp"
+#include "CLI_manager.hpp"
+#include "source_factory.hpp"
 
 int main(int argc, char* argv[]) {
     try {
