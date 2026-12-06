@@ -60,7 +60,7 @@ $$T_{1,1} = T_{\text{amb}} + \frac{600}{2K\left(\frac{1}{\Delta x^2} + \frac{1}{
 ---
 
 ## Build & Run
-
+### Build
 To build the main executable (and run it with default parameters) use:
 ```bash
 ./scripts/build.sh
@@ -74,12 +74,20 @@ cmake -S . -B build
 cmake --build build
 ```
 
+### Execution
 The executable can be executed with default parameters with:
 ```bash
 ./build/solar_panel
 ```
 
-Or by specifing one or more of the following arguments:
+Or by specifing one or more parameters, for example:
+```bash
+./build/solar_panel --nx 17 --ny 11 --source manufactured \                              
+            --tolerance 1e-10 --max-iterations 100000 \
+            --output temperature.csv
+```
+
+Accepted arguments are:
 ```
 --nx N                 Horizontal grid points (default: 65)
 --ny N                 Vertical grid points (default: 41)
@@ -91,12 +99,6 @@ Or by specifing one or more of the following arguments:
 --help                 Show this help message
 ```
 
-For example:
-```bash
-./build/solar_panel --nx 17 --ny 11 --source manufactured \                              
-            --tolerance 1e-10 --max-iterations 100000 \
-            --output temperature.csv
-```
 
 
 ### CSV Output
