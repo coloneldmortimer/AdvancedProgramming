@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include "../include/source.hpp"
 #include <memory>
@@ -9,35 +10,36 @@
 
 int main(int argc, char* argv[]) {
     try {
-		// Parse and check arguments
-    	ProgramOptions options = parseArguments(argc, argv);
+        // Parse and check arguments
+        ProgramOptions options = parseArguments(argc, argv);
 
-		// Create the source corrisponding to the parsed string
+        // Create the source corresponding to the parsed string
         std::unique_ptr<HeatSource> source = createSource(options);
 
-		// Declaration of needed objects
+        // Declaration of needed objects
         ThermalProblem thermalProblem;
-		SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
+        SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
 
-		// Solution
-		std::cout << "\nJacobi solution for a " << options.nx << "x" << options.ny << " grid with " 
-			  << options.sourceType << " heat source:" << std::endl;
+        // Solution
+        std::cout << "\nJacobi solution for a " << options.nx << "x"
+                  << options.ny << " grid with "
+                  << options.sourceType << " heat source:" << std::endl;
 
-		// Create grid and set jacobi solver
-		Grid2D gridThree(options.nx, options.ny);
-        JacobiSolver gridSolver(jacobiOptions);
+        // Create grid and set jacobi solver
+        Grid2D<double> gridThree(options.nx, options.ny, thermalProblem);
+        JacobiSolver gridSolver(jacobiOptions, thermalProblem);
 
-		// Calculate solution
-		SolverResult jacobiResult = gridSolver.solve(gridThree, *source);
+        // Calculate solution
+        SolverResult jacobiResult = gridSolver.solve(gridThree, *source);
 
-		// Print informations and generate csv file
-		gridSolver.printInfo(jacobiResult);
-		jacobiResult.grid.generateCSV(options.outputFile);
+        // Print informations and generate csv file
+        gridSolver.printInfo(jacobiResult);
+        jacobiResult.grid.generateCSV(options.outputFile);
 
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << '\n';
         return 1;
     }
 
-	return 0;
+    return 0;
 }

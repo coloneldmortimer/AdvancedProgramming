@@ -10,41 +10,50 @@
 #include "../include/validation.hpp"
 
 
-// CONSTRUCTOR
+// Constructor with default initial value
+//using 
+template <typename T>
+Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem): Grid2D(nx, ny, static_cast<T>(thermalProblem.getTAmb()), thermalProblem) {}
 
-Grid2D::Grid2D (std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem):
-nx(nx), ny(ny), thermalProblem(thermalProblem) {	
-	if (!(nx >= 3 && ny >= 3)) {
-		throw std::invalid_argument("Grid dimention must be at least 3x3");
-	}
-	
+template <typename T>
+Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, T initialValue, const ThermalProblem& thermalProblem): nx(nx), ny(ny), thermalProblem(thermalProblem) {
+
+    if (nx < 3 || ny < 3) {
+        throw std::invalid_argument("Grid dimensions must be at least 3x3");
+    }
+
     if (nx > std::numeric_limits<std::size_t>::max() / ny) {
         throw std::overflow_error("Grid dimensions are too large");
     }
 
-  const double T_AMB = thermalProblem.getTAmb();  
-  data = std::vector<double>(nx * ny, T_AMB);   
+    if (!std::isfinite(static_cast<double>(initialValue))) {
+        throw std::invalid_argument("Initial value must be finite");
+    }
+
+    data = std::vector<T>(nx * ny, initialValue);
 }
+
 
 ////////////////////////////////////////////////////////////////////////////////
 
 // COORDINATE CONVERSIONS
 
-std::size_t Grid2D::flatToIndex(std::size_t i, std::size_t j) const {
-	if (i >= nx || j >= ny) {
+template <typename T>
+std::size_t Grid2D<T>::flatToIndex(std::size_t i, std::size_t j) const {
+    if (i >= nx || j >= ny) {
         throw std::out_of_range("Flat coordinates out of range");
     }
-	return j*nx + i;
+    return j * nx + i;
 }
-
-std::size_t Grid2D::sparseToIndex(std::size_t i, std::size_t j) const {
+template <typename T>
+std::size_t Grid2D<T>::sparseToIndex(std::size_t i, std::size_t j) const {
 	if (i == 0 || i >= (nx-1) || j == 0 || j >= (ny-1)) {
         throw std::out_of_range("Sparse coordinates out of range");
     }
 	return (j-1)*(nx-2) + (i-1);
 }
-
-std::size_t Grid2D::coordinatesToIndex(double x, double y) const {
+template <typename T>
+std::size_t Grid2D<T>::coordinatesToIndex(double x, double y) const {
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();
 
@@ -62,7 +71,8 @@ std::size_t Grid2D::coordinatesToIndex(double x, double y) const {
 }
 
 
-std::pair<double, double> Grid2D::flatToCoordinates(std::size_t i, std::size_t j) const {
+template <typename T>
+std::pair<double, double> Grid2D<T>::flatToCoordinates(std::size_t i, std::size_t j) const {
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();
 
@@ -75,7 +85,8 @@ std::pair<double, double> Grid2D::flatToCoordinates(std::size_t i, std::size_t j
 	return std::make_pair(x, y);
 }
 
-std::pair<std::size_t, std::size_t> Grid2D::indexToFlat(std::size_t index) const {
+template <typename T>
+std::pair<std::size_t, std::size_t> Grid2D<T>::indexToFlat(std::size_t index) const {
     if (index >= data.size()) {
         throw std::out_of_range("Index out of range");
     }
@@ -86,7 +97,8 @@ std::pair<std::size_t, std::size_t> Grid2D::indexToFlat(std::size_t index) const
     return std::make_pair(i, j);
 }
 
-std::pair<double, double> Grid2D::indexToCoordinates(std::size_t index) const {
+template <typename T>
+std::pair<double, double> Grid2D<T>::indexToCoordinates(std::size_t index) const {
 	std::pair<std::size_t, std::size_t> flat_coordinates = this->indexToFlat(index);
 	std::pair<double, double> coordinates = flatToCoordinates(flat_coordinates.first, flat_coordinates.second);
 
@@ -97,8 +109,8 @@ std::pair<double, double> Grid2D::indexToCoordinates(std::size_t index) const {
 ////////////////////////////////////////////////////////////////////////////////
 
 // GENERAL METHODS
-
-std::size_t Grid2D::getIndex (std::size_t x, std::size_t y) const {
+template <typename T>
+std::size_t Grid2D<T>::getIndex (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
 		throw std::out_of_range("Coordinates out of range");
 	}
@@ -106,34 +118,37 @@ std::size_t Grid2D::getIndex (std::size_t x, std::size_t y) const {
 	return flatToIndex(x,y);
 }
 
-double Grid2D::getValue (std::size_t x, std::size_t y) const {
-	if (x >= nx || y >= ny) {
-		throw std::out_of_range("Coordinates out of range");
-	}
-
-	return data[flatToIndex(x,y)];
-}
-
-void Grid2D::setValue(std::size_t x, std::size_t y, double value) {
+template <typename T>
+T Grid2D<T>::getValue(std::size_t x, std::size_t y) const {
     if (x >= nx || y >= ny) {
         throw std::out_of_range("Coordinates out of range");
     }
-	if (!std::isfinite(value)) {
-    	throw std::invalid_argument("Temperature must be finite");
-	}
 
-    data[flatToIndex(x,y)] = value;
+    return data[flatToIndex(x, y)];
 }
 
-std::size_t Grid2D::getTotColumns() const {
+template <typename T>
+void Grid2D<T>::setValue(std::size_t x, std::size_t y, T value) {
+    if (x >= nx || y >= ny) {
+        throw std::out_of_range("Coordinates out of range");
+    }
+
+    if (!std::isfinite(static_cast<double>(value))) {
+        throw std::invalid_argument("Grid value must be finite");
+    }
+
+    data[flatToIndex(x, y)] = value;
+}
+template <typename T>
+std::size_t Grid2D<T>::getTotColumns() const {
 	return(nx);
 }
-
-std::size_t Grid2D::getTotRows() const {
+template <typename T>
+std::size_t Grid2D<T>::getTotRows() const {
 	return(ny);
 }
-
-void Grid2D::printMatrix() const {
+template <typename T>
+void Grid2D<T>::printMatrix() const {
 	std::cout << "Grid matrix:\n";
 	for(std::size_t j = 0; j < ny; ++j){
 		for(std::size_t i = 0; i < nx; ++i){
@@ -143,7 +158,8 @@ void Grid2D::printMatrix() const {
 	}
 }
 
-void Grid2D::generateCSV(const std::string filename) const {
+template <typename T>
+void Grid2D<T>::generateCSV(const std::string filename) const {
 
 	validateOutputFile(filename);
 
@@ -177,12 +193,14 @@ void Grid2D::generateCSV(const std::string filename) const {
 
 // TEMPERATURE INFORMATIONS
 
-double Grid2D::getMeanTemperature() const{
+template <typename T>
+double Grid2D<T>::getMeanTemperature() const{
 	double sum = std::accumulate(data.begin(), data.end(), 0.0);
 	return sum / data.size();
 }
 
-TemperatureInfo Grid2D::getMinTemperature() const{
+template <typename T>
+TemperatureInfo Grid2D<T>::getMinTemperature() const{
 	double min = data[0];
 	std::size_t ind = 0;
 
@@ -197,7 +215,8 @@ TemperatureInfo Grid2D::getMinTemperature() const{
 	return t_min;
 }
 
-TemperatureInfo Grid2D::getMaxTemperature() const{
+template <typename T>
+TemperatureInfo Grid2D<T>::getMaxTemperature() const{
 	double max = data[0];
 	std::size_t ind = 0;
 
@@ -212,14 +231,16 @@ TemperatureInfo Grid2D::getMaxTemperature() const{
 	return t_max;
 }
 
-double Grid2D::getDeltaTemperature() const{
+template <typename T>
+double Grid2D<T>::getDeltaTemperature() const{
     const double T_AMB = thermalProblem.getTAmb();
 
 	return this->getMaxTemperature().value - T_AMB;
 }
 
 
-void Grid2D::printTemperatureInfo() const{
+template <typename T>
+void Grid2D<T>::printTemperatureInfo() const{
 	std::pair<double, double> maxTemperatureCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
 
 	std::cout << "\nTemperature informations:"
@@ -232,8 +253,8 @@ void Grid2D::printTemperatureInfo() const{
 ////////////////////////////////////////////////////////////////////////////////
 
 // SIMPLE MODEL SOLUTION
-
-void Grid2D::computeSMTemperature(const HeatSource& source, const ThermalProblem& thermalProblem) {
+template <typename T>
+void Grid2D<T>::computeSMTemperature(const HeatSource& source, const ThermalProblem& thermalProblem) {
     const double K = thermalProblem.getK();
     const double H = thermalProblem.getH();
     const double T_AMB = thermalProblem.getTAmb();
@@ -249,3 +270,5 @@ void Grid2D::computeSMTemperature(const HeatSource& source, const ThermalProblem
 		return throw std::runtime_error("Error: The specified grid is not a 3x3 grid");
 	}
 }
+template class Grid2D<double>;
+template class Grid2D<std::size_t>;
