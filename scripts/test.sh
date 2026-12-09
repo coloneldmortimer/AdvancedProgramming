@@ -1,3 +1,3 @@
 #!/bin/bash
 
-./build/tests
+ctest --test-dir build --output-on-failure

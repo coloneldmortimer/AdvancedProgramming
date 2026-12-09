@@ -47,7 +47,6 @@ JacobiSolver::JacobiSolver(const SolverOptions& jacobiOptions, const ThermalProb
 
 
 void JacobiSolver::printInfo(const SolverResult& result) {
-    result.grid.printMatrix();
     std::cout << "\nJacobi execution informations:";
     if (result.converged == true) {
         std::cout << "\nSolution calculated in "
@@ -82,7 +81,7 @@ SolverResult JacobiSolver::solve(Grid2D& grid, const HeatSource& source) const{
        !std::isfinite(L_Y) || !std::isfinite(T_AMB)){
         throw std::invalid_argument("Invalid physical parameters");
     }
-    Grid2D oldGrid(nx, ny, this->thermalProblem);
+    Grid2D oldGrid = grid;
     Grid2D newGrid(nx, ny, this->thermalProblem);
 
     double dx = L_X / (nx-1);

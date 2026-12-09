@@ -1,5 +1,6 @@
 #include <iostream>
 #include <stdexcept>
+#include <limits>
 
 void validateOutputFile(const std::string& filename) {
     const std::string extension = ".csv";

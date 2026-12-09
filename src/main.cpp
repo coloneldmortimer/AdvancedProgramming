@@ -1,5 +1,8 @@
 #include <iostream>
 #include <memory>
+#include <cmath>
+#include <limits>
+#include <iomanip>
 
 #include "source.hpp"
 #include "physical_grid.hpp"
@@ -9,48 +12,195 @@
 #include "source_factory.hpp"
 #include "manufactured_error_analysis.hpp"
 
-int main(int argc, char* argv[]) {
-    try {
-		// Parse and check arguments
-    	ProgramOptions options = parseArguments(argc, argv);
+double computeRelativeResidual(
+    const Grid2D& grid,
+    const HeatSource& source,
+    const ThermalProblem& problem)
+{
+    const std::size_t nx = grid.getTotColumns();
+    const std::size_t ny = grid.getTotRows();
 
-		// Create the source corrisponding to the parsed string
+    const double dx = problem.getLx() / (nx - 1);
+    const double dy = problem.getLy() / (ny - 1);
+
+    const double K = problem.getK();
+    const double H = problem.getH();
+    const double T_amb = problem.getTAmb();
+
+    const double ax = K / (dx * dx);
+    const double ay = K / (dy * dy);
+    const double denominator = 2.0 * (ax + ay) + H;
+
+    double residualSquared = 0.0;
+    double rhsSquared = 0.0;
+
+    for (std::size_t j = 1; j < ny - 1; ++j) {
+        for (std::size_t i = 1; i < nx - 1; ++i) {
+
+            const double x = i * dx;
+            const double y = j * dy;
+
+            const double rhs = source.value(x, y, problem) + H * T_amb;
+
+            const double AT =
+                denominator * grid.getValue(i, j)
+                - ax * (
+                    grid.getValue(i - 1, j) +
+                    grid.getValue(i + 1, j)
+                )
+                - ay * (
+                    grid.getValue(i, j - 1) +
+                    grid.getValue(i, j + 1)
+                );
+
+            const double residual = rhs - AT;
+
+            residualSquared += residual * residual;
+            rhsSquared += rhs * rhs;
+        }
+    }
+
+    if (rhsSquared == 0.0) {
+        return std::sqrt(residualSquared);
+    }
+
+    return std::sqrt(residualSquared / rhsSquared);
+}
+
+
+void printSimulationStatistics(
+    const Grid2D& grid,
+    const ThermalProblem& problem,
+    const HeatSource& source)
+{
+    const std::size_t nx = grid.getTotColumns();
+    const std::size_t ny = grid.getTotRows();
+
+    const std::size_t interiorUnknowns = (nx - 2) * (ny - 2);
+
+    // Nonzero elements of the five-point finite difference matrix
+    const std::size_t matrixNonzeros =
+        5 * interiorUnknowns - 2 * (nx - 2) - 2 * (ny - 2);
+
+    const double dx = problem.getLx() / (nx - 1);
+    const double dy = problem.getLy() / (ny - 1);
+
+    // Find maximum temperature and its physical coordinates
+    double maxTemperature = -std::numeric_limits<double>::infinity();
+    double xMax = 0.0;
+    double yMax = 0.0;
+
+    for (std::size_t j = 0; j < ny; ++j) {
+        for (std::size_t i = 0; i < nx; ++i) {
+
+            const double temperature = grid.getValue(i, j);
+
+            if (temperature > maxTemperature) {
+                maxTemperature = temperature;
+                xMax = i * dx;
+                yMax = j * dy;
+            }
+        }
+    }
+
+    const double meanTemperature = grid.getMeanTemperature();
+
+    const double relativeResidual =
+        computeRelativeResidual(grid, source, problem);
+
+    std::cout << std::setprecision(10);
+
+    std::cout << "\n--- Simulation statistics ---\n";
+
+    std::cout << "Grid size: "
+              << nx << " x " << ny << '\n';
+
+    std::cout << "Interior unknowns: "
+              << interiorUnknowns << '\n';
+
+    std::cout << "Matrix nonzeros: "
+              << matrixNonzeros << '\n';
+
+    std::cout << "Relative residual: "
+              << relativeResidual << '\n';
+
+    std::cout << "Maximum temperature: "
+              << maxTemperature << " K\n";
+
+    std::cout << "Maximum coordinates: ("
+              << xMax << ", " << yMax << ") m\n";
+
+    std::cout << "Mean temperature: "
+              << meanTemperature << " K\n";
+}
+
+
+int main(int argc, char* argv[])
+{
+    try {
+        // Parse and check arguments
+        ProgramOptions options = parseArguments(argc, argv);
+
+        // Create the selected heat source
         std::unique_ptr<HeatSource> source = createSource(options);
 
-		// Declaration of needed objects
+        // Create thermal problem and solver options
         ThermalProblem thermalProblem;
-		SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
+        SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
 
-		// Solution
-		std::cout << "\nJacobi solution for a " << options.nx << "x" << options.ny << " grid with " 
-			  << options.sourceType << " heat source:" << std::endl;
+        // Create grid and solver
+        Grid2D grid(options.nx, options.ny, thermalProblem);
 
-		// Create grid and set jacobi solver
-		Grid2D grid(options.nx, options.ny, thermalProblem);
-        JacobiSolver gridSolver(jacobiOptions);
+        JacobiSolver gridSolver(jacobiOptions, thermalProblem);
 
-		// Calculate solution
-		SolverResult jacobiResult = gridSolver.solve(grid, *source);
+        std::cout << "\nJacobi solution for a "
+                  << options.nx << "x" << options.ny
+                  << " grid with "
+                  << options.sourceType
+                  << " heat source:\n";
 
-		// Print Jacobi execution informations
-		gridSolver.printInfo(jacobiResult);
+        // Calculate solution
+        SolverResult jacobiResult = gridSolver.solve(grid, *source);
 
-		// If source is manufactured print information about error norms
-		if (options.sourceType == "manufactured" && jacobiResult.converged) {
-    		ErrorNorms err = computeManufacturedErrors(jacobiResult.grid, thermalProblem);
-    		std::cout << "Manufactured errors -> E2: " << err.e2
-            << " K, E_inf: " << err.eInf << " K\n";
-		}
+        // Print solver information
+        gridSolver.printInfo(jacobiResult);
 
-		// If Jacobi converged generate .csv file
-		if (jacobiResult.converged) {
-			jacobiResult.grid.generateCSV(options.outputFile);
-		}
+        if (jacobiResult.converged) {
+            // Print matrix:
+            jacobiResult.grid.printMatrix();
+
+            // Print simulation statistics
+            printSimulationStatistics(
+                jacobiResult.grid,
+                thermalProblem,
+                *source
+            );
+
+            // Manufactured solution error norms
+            if (options.sourceType == "manufactured") {
+
+                ErrorNorms err = computeManufacturedErrors(
+                    jacobiResult.grid,
+                    thermalProblem
+                );
+
+                std::cout << "\nManufactured errors:\n";
+                std::cout << "E2: " << err.e2 << " K\n";
+                std::cout << "E_inf: " << err.eInf << " K\n";
+            }
+
+            // Generate CSV output
+            jacobiResult.grid.generateCSV(options.outputFile);
+
+        } else {
+            std::cerr << "\nWarning: Jacobi solver did not converge. "
+                      << "Statistics and CSV output were not generated.\n";
+        }
 
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << '\n';
         return 1;
     }
 
-	return 0;
+    return 0;
 }
