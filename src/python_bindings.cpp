@@ -1,0 +1,160 @@
+#include <cmath>
+#include <stdexcept>
+#include <string>
+
+#include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
+
+#include "CLI_manager.hpp"
+#include "physical_grid.hpp"
+#include "thermal_problem.hpp"
+#include "jacobi.hpp"
+#include "source_factory.hpp"
+
+namespace py = pybind11;
+
+// Convert Grid2D into a NumPy array
+py::array_t<double> gridToNumpy(const Grid2D& grid)
+{
+    const std::size_t nx = grid.getTotColumns();
+    const std::size_t ny = grid.getTotRows();
+
+    py::array_t<double> temperatures({
+        static_cast<py::ssize_t>(ny),
+        static_cast<py::ssize_t>(nx)
+    });
+
+    auto values = temperatures.mutable_unchecked<2>();
+
+    for (std::size_t j = 0; j < ny; ++j) {
+        for (std::size_t i = 0; i < nx; ++i) {
+            values(
+                static_cast<py::ssize_t>(j),
+                static_cast<py::ssize_t>(i)
+            ) = grid.getValue(i, j);
+        }
+    }
+
+    return temperatures;
+}
+
+
+// Calculate the relative residual of the discrete system.
+double computeRelativeResidual(
+    const Grid2D& grid,
+    const HeatSource& source,
+    const ThermalProblem& problem)
+{
+    const std::size_t nx = grid.getTotColumns();
+    const std::size_t ny = grid.getTotRows();
+
+    const double dx = problem.getLx() / (nx - 1);
+    const double dy = problem.getLy() / (ny - 1);
+
+    const double K = problem.getK();
+    const double H = problem.getH();
+    const double T_amb = problem.getTAmb();
+
+    const double ax = K / (dx * dx);
+    const double ay = K / (dy * dy);
+    const double denominator = 2.0 * (ax + ay) + H;
+
+    double residualSquared = 0.0;
+    double rhsSquared = 0.0;
+
+    for (std::size_t j = 1; j < ny - 1; ++j) {
+        for (std::size_t i = 1; i < nx - 1; ++i) {
+
+            const double x = i * dx;
+            const double y = j * dy;
+
+            const double rhs = source.value(x, y, problem) + H * T_amb;
+
+            const double AT = denominator * grid.getValue(i, j)
+                - ax * (
+                    grid.getValue(i - 1, j) +
+                    grid.getValue(i + 1, j)
+                )
+                - ay * (
+                    grid.getValue(i, j - 1) +
+                    grid.getValue(i, j + 1)
+                );
+
+            const double residual = rhs - AT;
+
+            residualSquared += residual * residual;
+            rhsSquared += rhs * rhs;
+        }
+    }
+
+    if (rhsSquared == 0.0) {
+        return std::sqrt(residualSquared);
+    }
+
+    return std::sqrt(residualSquared / rhsSquared);
+}
+
+
+// Run the simulation and return temperatures and relative residual.
+py::tuple solvePython(
+    const std::string& sourceType,
+    std::size_t nx,
+    std::size_t ny,
+    double tolerance,
+    std::size_t maxIterations)
+{
+    if (nx < 3 || ny < 3) {
+        throw std::invalid_argument(
+            "Grid dimensions must be at least 3."
+        );
+    }
+
+    ProgramOptions options;
+    options.nx = nx;
+    options.ny = ny;
+    options.sourceType = sourceType;
+    options.tolerance = tolerance;
+    options.maxIterations = maxIterations;
+
+    ThermalProblem problem;
+
+    auto source = createSource(options);
+
+    Grid2D grid(nx, ny, problem);
+
+    SolverOptions solverOptions(tolerance, maxIterations);
+    JacobiSolver solver(solverOptions, problem);
+
+    SolverResult result = solver.solve(grid, *source);
+
+    if (!result.converged) {
+        throw std::runtime_error(
+            "Jacobi solver did not converge."
+        );
+    }
+
+    py::array_t<double> temperatures =
+        gridToNumpy(result.grid);
+
+    const double relativeResidual =
+        computeRelativeResidual(result.grid, *source, problem);
+
+    return py::make_tuple(temperatures, relativeResidual);
+}
+
+
+PYBIND11_MODULE(solar_panel_py, m)
+{
+    m.doc() = "Python bindings for SolarPanel";
+
+    m.def(
+        "solve",
+        &solvePython,
+        py::arg("source") = "uniform",
+        py::arg("nx") = 65,
+        py::arg("ny") = 41,
+        py::arg("tolerance") = 1e-10,
+        py::arg("max_iterations") = 100000,
+        "Solve the thermal problem and return temperatures and relative residual."
+    );
+}

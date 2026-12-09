@@ -30,6 +30,36 @@ add_executable(solar_panel src/main.cpp)
 target_link_libraries(solar_panel PRIVATE solar_panel_lib)
 target_compile_options(solar_panel PRIVATE -Wall -Wextra -Wpedantic)
 
+
+# Required for linking the static library into a Python module
+set_target_properties(solar_panel_lib PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
+find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
+
+if(NOT pybind11_DIR)
+    execute_process(
+        COMMAND "${Python_EXECUTABLE}" -m pybind11 --cmakedir
+        OUTPUT_VARIABLE _pybind11_cmakedir
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE _pybind11_status
+    )
+    if(_pybind11_status EQUAL 0 AND EXISTS "${_pybind11_cmakedir}")
+        set(pybind11_DIR "${_pybind11_cmakedir}")
+    endif()
+endif()
+
+find_package(pybind11 CONFIG REQUIRED)
+
+pybind11_add_module(solar_panel_py
+    src/python_bindings.cpp
+)
+
+target_link_libraries(solar_panel_py
+    PRIVATE solar_panel_lib
+)
+
 # Tests
 if(BUILD_TESTING)
 
