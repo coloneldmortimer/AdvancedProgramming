@@ -14,7 +14,7 @@
 #include "manufactured_error_analysis.hpp"
 
 double computeRelativeResidual(
-    const Grid2D& grid,
+    const Grid2D<double>& grid,
     const HeatSource& source,
     const ThermalProblem& problem)
 {
@@ -70,7 +70,7 @@ double computeRelativeResidual(
 
 
 void printSimulationStatistics(
-    const Grid2D& grid,
+    const Grid2D<double>& grid,
     const ThermalProblem& problem,
     const HeatSource& source)
 {

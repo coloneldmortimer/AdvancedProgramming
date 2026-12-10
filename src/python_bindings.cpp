@@ -14,7 +14,7 @@
 namespace py = pybind11;
 
 // Convert Grid2D into a NumPy array
-py::array_t<double> gridToNumpy(const Grid2D& grid)
+py::array_t<double> gridToNumpy(const Grid2D<double>& grid)
 {
     const std::size_t nx = grid.getTotColumns();
     const std::size_t ny = grid.getTotRows();
@@ -41,7 +41,7 @@ py::array_t<double> gridToNumpy(const Grid2D& grid)
 
 // Calculate the relative residual of the discrete system.
 double computeRelativeResidual(
-    const Grid2D& grid,
+    const Grid2D<double>& grid,
     const HeatSource& source,
     const ThermalProblem& problem)
 {
@@ -120,7 +120,7 @@ py::tuple solvePython(
 
     auto source = createSource(options);
 
-    Grid2D grid(nx, ny, problem);
+    Grid2D<double> grid(nx, ny, problem);
 
     SolverOptions solverOptions(tolerance, maxIterations);
     JacobiSolver solver(solverOptions, problem);
