@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <memory>
 
@@ -11,23 +12,24 @@
 
 int main(int argc, char* argv[]) {
     try {
-		// Parse and check arguments
-    	ProgramOptions options = parseArguments(argc, argv);
+        // Parse and check arguments
+        ProgramOptions options = parseArguments(argc, argv);
 
-		// Create the source corrisponding to the parsed string
+        // Create the source corresponding to the parsed string
         std::unique_ptr<HeatSource> source = createSource(options);
 
-		// Declaration of needed objects
+        // Declaration of needed objects
         ThermalProblem thermalProblem;
-		SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
+        SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
 
-		// Solution
-		std::cout << "\nJacobi solution for a " << options.nx << "x" << options.ny << " grid with " 
-			  << options.sourceType << " heat source:" << std::endl;
+        // Solution
+        std::cout << "\nJacobi solution for a " << options.nx << "x"
+                  << options.ny << " grid with "
+                  << options.sourceType << " heat source:" << std::endl;
 
 		// Create grid and set jacobi solver
-		Grid2D grid(options.nx, options.ny, thermalProblem);
-        JacobiSolver gridSolver(jacobiOptions);
+		Grid2D<double> grid(options.nx, options.ny, thermalProblem);
+    JacobiSolver gridSolver(jacobiOptions, thermalProblem);
 
 		// Calculate solution
 		SolverResult jacobiResult = gridSolver.solve(grid, *source);
@@ -52,5 +54,5 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-	return 0;
+    return 0;
 }
