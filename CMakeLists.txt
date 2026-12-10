@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.15)
 
 project(SolarPanel LANGUAGES CXX)
 
+include(CTest)
+
 # Library
 add_library(solar_panel_lib STATIC
     src/CLI_manager.cpp
@@ -29,6 +31,21 @@ target_link_libraries(solar_panel PRIVATE solar_panel_lib)
 target_compile_options(solar_panel PRIVATE -Wall -Wextra -Wpedantic)
 
 # Tests
-add_executable(tests tests/tests.cpp)
-target_link_libraries(tests PRIVATE solar_panel_lib)
-target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic)
+if(BUILD_TESTING)
+
+    add_executable(tests
+        tests/main_tests.cpp
+        tests/test_grid.cpp
+        tests/test_sources.cpp
+        tests/test_jacobi.cpp
+        tests/test_validation.cpp
+    )
+
+    target_link_libraries(tests PRIVATE solar_panel_lib)
+    target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic)
+
+    add_test(NAME gridTests COMMAND tests grid)
+    add_test(NAME sourcesTests COMMAND tests sources)
+    add_test(NAME jacobiTests COMMAND tests jacobi)
+    add_test(NAME validationTests COMMAND tests validation)
+endif()
