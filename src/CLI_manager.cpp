@@ -3,8 +3,8 @@
 #include <cstdlib>
 #include <stdexcept>
 
-#include "../include/CLI_manager.hpp"
-#include "../include/validation.hpp"
+#include "CLI_manager.hpp"
+#include "validation.hpp"
 
 // Manage the parsing of arguments
 ProgramOptions parseArguments(int argc, char* argv[]) {

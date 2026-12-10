@@ -1,8 +1,6 @@
-
 #ifndef SOURCE_FACTORY_HPP
 #define SOURCE_FACTORY_HPP
 
-#include <memory>
 #include "source.hpp"
 
 struct ProgramOptions;

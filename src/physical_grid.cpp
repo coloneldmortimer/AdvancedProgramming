@@ -5,9 +5,10 @@
 #include <stdexcept>
 #include <cmath>
 #include <fstream>
-#include "../include/thermal_problem.hpp"
-#include "../include/physical_grid.hpp"
-#include "../include/validation.hpp"
+
+#include "thermal_problem.hpp"
+#include "physical_grid.hpp"
+#include "validation.hpp"
 
 
 // Constructor with default initial value
@@ -163,13 +164,9 @@ void Grid2D<T>::generateCSV(const std::string filename) const {
 
 	validateOutputFile(filename);
 
-	std::cout << "Creating/opening the CSV file..." << std::endl;
-
     std::ofstream csvFile("output/" + filename);
 	if (!csvFile) {
         throw std::runtime_error("Unable to create/open CSV file");
-    } else {
-		std::cout << "File created/opened with success." << std::endl;
 	}
 
 	csvFile << 	std::setprecision(std::numeric_limits<double>::max_digits10);
@@ -186,7 +183,7 @@ void Grid2D<T>::generateCSV(const std::string filename) const {
     if (!csvFile) {
         throw std::runtime_error("Error while writing CSV file");
     }
-	std::cout << "File updated with success." << std::endl;
+	std::cout << "\nCSV file generated with success." << std::endl;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

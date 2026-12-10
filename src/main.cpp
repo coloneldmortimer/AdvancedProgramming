@@ -1,12 +1,14 @@
 
 #include <iostream>
-#include "../include/source.hpp"
 #include <memory>
-#include "../include/physical_grid.hpp"
-#include "../include/jacobi.hpp"
-#include "../include/thermal_problem.hpp"
-#include "../include/CLI_manager.hpp"
-#include "../include/source_factory.hpp"
+
+#include "source.hpp"
+#include "physical_grid.hpp"
+#include "jacobi.hpp"
+#include "thermal_problem.hpp"
+#include "CLI_manager.hpp"
+#include "source_factory.hpp"
+#include "manufactured_error_analysis.hpp"
 
 int main(int argc, char* argv[]) {
     try {
@@ -25,16 +27,27 @@ int main(int argc, char* argv[]) {
                   << options.ny << " grid with "
                   << options.sourceType << " heat source:" << std::endl;
 
-        // Create grid and set jacobi solver
-        Grid2D<double> gridThree(options.nx, options.ny, thermalProblem);
-        JacobiSolver gridSolver(jacobiOptions, thermalProblem);
+		// Create grid and set jacobi solver
+		Grid2D<double> grid(options.nx, options.ny, thermalProblem);
+    JacobiSolver gridSolver(jacobiOptions, thermalProblem);
 
-        // Calculate solution
-        SolverResult jacobiResult = gridSolver.solve(gridThree, *source);
+		// Calculate solution
+		SolverResult jacobiResult = gridSolver.solve(grid, *source);
 
-        // Print informations and generate csv file
-        gridSolver.printInfo(jacobiResult);
-        jacobiResult.grid.generateCSV(options.outputFile);
+		// Print Jacobi execution informations
+		gridSolver.printInfo(jacobiResult);
+
+		// If source is manufactured print information about error norms
+		if (options.sourceType == "manufactured" && jacobiResult.converged) {
+    		ErrorNorms err = computeManufacturedErrors(jacobiResult.grid, thermalProblem);
+    		std::cout << "Manufactured errors -> E2: " << err.e2
+            << " K, E_inf: " << err.eInf << " K\n";
+		}
+
+		// If Jacobi converged generate .csv file
+		if (jacobiResult.converged) {
+			jacobiResult.grid.generateCSV(options.outputFile);
+		}
 
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << '\n';

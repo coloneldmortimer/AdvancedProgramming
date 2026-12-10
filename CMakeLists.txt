@@ -6,6 +6,7 @@ project(SolarPanel LANGUAGES CXX)
 add_library(solar_panel_lib STATIC
     src/CLI_manager.cpp
     src/jacobi.cpp
+    src/manufactured_error_analysis.cpp
     src/physical_grid.cpp
     src/source.cpp
     src/source_factory.cpp
@@ -16,6 +17,11 @@ add_library(solar_panel_lib STATIC
 target_include_directories(solar_panel_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(solar_panel_lib PUBLIC cxx_std_17)
 target_compile_options(solar_panel_lib PRIVATE -Wall -Wextra -Wpedantic)
+set_target_properties(solar_panel_lib PROPERTIES
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
+)
+
 
 # Application
 add_executable(solar_panel src/main.cpp)
@@ -23,6 +29,6 @@ target_link_libraries(solar_panel PRIVATE solar_panel_lib)
 target_compile_options(solar_panel PRIVATE -Wall -Wextra -Wpedantic)
 
 # Tests
-add_executable(ch1_tests tests/CH1_tests.cpp)
-target_link_libraries(ch1_tests PRIVATE solar_panel_lib)
-target_compile_options(ch1_tests PRIVATE -Wall -Wextra -Wpedantic)
+add_executable(tests tests/tests.cpp)
+target_link_libraries(tests PRIVATE solar_panel_lib)
+target_compile_options(tests PRIVATE -Wall -Wextra -Wpedantic)

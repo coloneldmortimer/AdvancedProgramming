@@ -60,19 +60,46 @@ $$T_{1,1} = T_{\text{amb}} + \frac{600}{2K\left(\frac{1}{\Delta x^2} + \frac{1}{
 ---
 
 ## Build & Run
+### Build
+To build the main executable (and run it with default parameters) use:
+```bash
+./scripts/build.sh
+```
 
-Compile the main executable from the project root using `./scripts/solarPanel.sh` or using:
+Otherwise, it can be built manually using:
 
 ```bash
 mkdir -p build
-c++ -std=c++11 -O2 -Wall -Wextra -pedantic src/*.cpp -Iinclude -o build/solarPanel
+cmake -S . -B build                                                                 
+cmake --build build
 ```
 
-Run passing `<tolerance>` and `<sweeps>` for the $9 \times 7$ grid Jacobi solver as command-line arguments:
-
+### Execution
+The executable can be executed using default parameters with:
 ```bash
-./build/solarPanel_v1 1e-10 100000
+./build/solar_panel
 ```
+
+Or by specifing one or more parameters as following:
+```bash
+./build/solar_panel --nx 17 --ny 11 --source manufactured \                              
+            --tolerance 1e-10 --max-iterations 100000 \
+            --output temperature.csv
+```
+
+Accepted arguments are:
+```
+--nx N                 Horizontal grid points (default: 65)
+--ny N                 Vertical grid points (default: 41)
+--source TYPE          Heat source (default: uniform)
+                       uniform | hotspot | manufactured
+--tolerance VALUE      Convergence tolerance (default: 1e-10)
+--max-iterations N     Maximum iterations (default: 100000)
+--output FILE          Output CSV file (default: temperature.csv)
+--help                 Show this help message
+```
+
+
 
 ### CSV Output
 
@@ -82,19 +109,20 @@ The program writes `output/panelTemperature.csv` with header `x,y,temperature` a
 
 ## Tests
 
-Checkpoint 1 tests are located in `tests/CH1_tests.cpp` and use `<cassert>` (with `#undef NDEBUG` so checks remain active under `-O2`):
+Checkpoint 1 tests are located in `tests/tests.cpp` and use `<cassert>` (with `#undef NDEBUG` so checks remain active under `-O2`):
 
 1. **Indexing and boundary values (`test_indexing_and_boundaries`):** Verifies grid dimensions, row-major indexing (`j * nx + i`), boundary initialization to `T_AMB`, and isolated reads/writes via `setValue` / `getValue`.
 2. **One Jacobi update (`test_one_jacobi_update`):** Verifies the $3 \times 3$ Jacobi solution against the closed-form value while preserving `T_AMB` on boundaries (run with `maxIterations = 2` since the initial interior value is `0`, so the first sweep computes the exact value and the second sweep confirms a `0` residual update).
 3. **Convergence and invalid input (`test_convergence_and_invalid_input`):** Verifies $9 \times 7$ Jacobi convergence (`tolerance = 1e-10`, `maxIterations = 100000`), finite interior temperatures above `T_AMB`, mean temperature above `T_AMB`, and exception handling for invalid grid dimensions, out-of-bounds access, non-finite values, and invalid Jacobi parameters.
 4. **Hand-computed $3 \times 3$ case (`test_3x3_hand_computed`):** Verifies `computeSMTemperature(unif)` against $338.1333403\text{ K}$, unchanged boundary values, and `std::runtime_error` on non-$3 \times 3$ grids.
 
-Compile and run the test suite from the project root using `./scripts/test.sh` or manually:
+After the building process tests can be ran using from:
+```bash
+./scripts/test.sh
+```
+
+Or manually using:
 
 ```bash
-mkdir -p build/tests
-c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
-    tests/CH1_tests.cpp src/physical_grid.cpp src/jacobi.cpp src/source.cpp \
-    -o build/tests/CH1_tests
-./build/tests/CH1_tests
+./build/tests
 ```
