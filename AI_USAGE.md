@@ -1,6 +1,6 @@
-# AI Usage — Checkpoint 1
+# AI Usage
 
-This document declares the use of generative AI tools during **Checkpoint 1** of the Solar Panel project, in accordance with the course regulations.
+This document declares the use of generative AI tools, in accordance with the course regulations.
 
 ## 1. AI Tools Used
 
@@ -9,28 +9,30 @@ This document declares the use of generative AI tools during **Checkpoint 1** of
 
 ## 2. Tasks Assisted by AI
 
-- **Unit test design:** Guidance on structuring the four Checkpoint 1 unit tests using `<cassert>` (`tests/CH1_tests.cpp`).
-- **Code review & edge-case analysis:** Checking existing files in `include/` and `src/` against Checkpoint 1 requirements (input validation, `const`-correctness, standard-library headers, and Jacobi stopping/copy behavior).
+- **Unit test design:** Guidance on structuring the four Checkpoint 1 unit tests using `<cassert>` (`tests/tests.cpp`).
+- **Code review & edge-case analysis:** Checking existing files in `include/` and `src/` against Checkpoint 2 requirements (input validation, `const`-correctness, exception handling, std::make_unique usage, manufactured-solution error norms).
 - **Documentation drafting:** Drafting and organizing the English `README.md` and this `AI_USAGE.md` file.
 
 ## 3. Representative Examples of Generated Suggestions or Code
 
-1. **Test structure and assertions (`tests/CH1_tests.cpp`):**
+1. **Test structure and assertions (`tests/tests.cpp`):**
    AI suggested the structure for the `<cassert>` test functions (`test_indexing_and_boundaries`, `test_one_jacobi_update`, `test_convergence_and_invalid_input`, `test_3x3_hand_computed`) and a template helper `throws<ExType>(Fn&& fn)` to verify expected exceptions.
-2. **Documentation (`README.md`):**
-   AI generated a draft layout covering Repository Structure, Grid Representation & Coordinate Mapping and Jacobi Iterative Algorithm.
+2. **Design & bug-fix suggestions:**
+   AI flagged missing `#ifndef` header guards (`CLI_manager.hpp`, `validation.hpp`, `manufactured_error_analysis.hpp`), uninitialized defaults in `ProgramOptions`, `finalUpdate < 0` vs `<= 0` in `SolverResult`, the manufactured exact temperature formula (`T_amb + 20 * sin(...) * sin(...)`), and using `std::make_unique` instead of raw `new` in `source_factory.cpp`.
+3. **Documentation (`README.md` and `AI_USAGE.md`):**
+   AI generated drafts describing the repository structure, class architecture, build/run commands, and test suites.
 
 ## 4. Verification, Corrections, and Rejections
 
 - **Rejected suggestions:**
   - Rejected replacing `<cassert>` with a custom `CHECK(...)` macro, opting instead for standard `<cassert>` with `#undef NDEBUG`.
 - **Modified / adapted suggestions:**
-  - In `tests/CH1_tests.cpp`, adapted the suggested test functions and `throws<ExType>(const Fn&)`, completed the exception checks in `test_convergence_and_invalid_input` and `test_3x3_hand_computed`, and configured `test_one_jacobi_update` with `maxIterations = 2` (documenting why two iterations are needed to reach a zero residual starting from an interior value of `0`).
-  - Fixed `src/jacobi.cpp` independently (`oldGrid = grid`, `k < maxIterations`, and incrementing `k` before the convergence check) so that iteration counts match the actual sweeps performed.
-  - Edited `README.md` to match the group's exact build target (`build/solarPanel_v1`), `c++ -std=c++11` test build script (`scripts/test.sh`), and implementation details.
+  - Separated manufactured error calculation into a dedicated module (`include/manufactured_error_analysis.hpp`, `src/manufactured_error_analysis.cpp`) computing $E_2$ over interior nodes, and split CLI/validation into `CLI_manager` and `validation`.
+  - Converted `Grid2D` into a template (`Grid2D<T>`) with explicit instantiations in `src/physical_grid.cpp` instead of moving all method definitions into the header.
+  - Adapted `README.md` and `tests/tests.cpp` to match the group's exact APIs, CMake setup, and scripts (`scripts/build.sh`, `scripts/test.sh`).
 - **Verification:**
-  - Compiled and tested the executable (`build/solarPanel_v1`) and unit tests (`tests/CH1_tests.cpp`) with `-O2 -Wall -Wextra -pedantic`, checking the $3 \times 3$ analytical value ($\approx 338.1333403\text{ K}$), $9 \times 7$ convergence, and `output/panelTemperature.csv`.
+  - Built all CMake targets (`solar_panel_lib`, `solar_panel`, `tests`) with `-Wall -Wextra -Wpedantic` and C++17, verified that all 4 tests in `./build/tests` pass, and tested CLI runs for `uniform`, `hotspot`, and `manufactured` sources.
 
 ## 5. Components Completed Without AI Assistance
 
-All core C++ design and implementation in `include/` and `src/`—including `thermal_problem.hpp`, `temperature_info.hpp`, `source.hpp`, `source.cpp`, `physical_grid.hpp`, `physical_grid.cpp`, `jacobi.hpp`, `jacobi.cpp`, `main.cpp`, `validation.cpp`, as well as `scripts/test.sh` and the initial test prototypes—were written by the group members without AI code generation.
+All core C++ design and implementation in `include/`, `src/`, `CMakeLists.txt`, and `scripts/`—including `ThermalProblem`, `Grid2D<T>`, `HeatSource` and its concrete subclasses, `source_factory`, `JacobiSolver`, `CLI_manager`, `validation`, `manufactured_error_analysis`, and `main.cpp`—were implemented by the group members.

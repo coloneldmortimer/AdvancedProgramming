@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <memory>
 #include <cmath>
@@ -149,7 +150,7 @@ int main(int argc, char* argv[])
         SolverOptions jacobiOptions(options.tolerance, options.maxIterations);
 
         // Create grid and solver
-        Grid2D grid(options.nx, options.ny, thermalProblem);
+        Grid2D<double> grid(options.nx, options.ny, thermalProblem);
 
         JacobiSolver gridSolver(jacobiOptions, thermalProblem);
 

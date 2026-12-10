@@ -3,17 +3,20 @@
 
 #include <iostream>
 #include <iomanip>
+#include <limits>
 #include <vector>
 
 #include "temperature_info.hpp"
 #include "source.hpp"
 #include "thermal_problem.hpp"
 
+
+template <typename T>
 class Grid2D {
 private:
 	std::size_t nx;
 	std::size_t ny;
-	std::vector<double> data;
+	std::vector<T> data;
 	ThermalProblem thermalProblem;
 
 	// Method that returns the index in the vector of the point (i,j) of the flat grid
@@ -39,15 +42,16 @@ public:
 	// nx: number of columns of the grid (insert an integer value greater or equal to 3)
 	// ny: number of rows of the grid (insert an integer value greater or equal to 3)
 	Grid2D (std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem = ThermalProblem());
+	Grid2D (std::size_t nx, std::size_t ny, T initialValue, const ThermalProblem& thermalProblem = ThermalProblem());
 
 	// Method that from returns the index of the point (x,y) of the flat matrix in the vector
 	std::size_t getIndex (std::size_t x, std::size_t y) const;
 
 	// Method that returns the value of the point (x,y) of the matrix
-	double getValue (std::size_t x, std::size_t y) const;
+	T getValue (std::size_t x, std::size_t y) const;
 	
 	// Method that sets the temperature of a point
-	void setValue(std::size_t x, std::size_t y, double value);
+	void setValue(std::size_t x, std::size_t y, T value);
 
 	// Method that returns the total number of columns of the flat matrix
 	std::size_t getTotColumns() const;
@@ -87,5 +91,8 @@ public:
 	// Compute the temperature of the central point of a simple model (3x3 grid) - Avaiable for 3x3 models only
 	void computeSMTemperature (const HeatSource& source, const ThermalProblem& thermalProblem);	
 };
+
+// Build a Grid2D<std::size_t> mapping interior nodes (i, j) to 0..(nx-2)*(ny-2)-1
+Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem = ThermalProblem());
 
 #endif

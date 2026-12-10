@@ -5,12 +5,13 @@
 #include "source.hpp"
 
 struct SolverResult {
-    Grid2D grid;
+    Grid2D<double> grid;
     bool converged;
     std::size_t iterations;
     double finalUpdate;
 
-    SolverResult(Grid2D grid, bool convergedFlag, std::size_t iterations, double finalUpdate);
+    SolverResult(Grid2D<double> grid, bool convergedFlag,
+                 std::size_t iterations, double finalUpdate);
 };
 
 struct SolverOptions {
@@ -31,7 +32,7 @@ public:
     // Calculate the solution of the system using the Jacobi method
     // grid: grid to compute
     // source: source to use in the computation
-    SolverResult solve(Grid2D& grid, const HeatSource& source) const;
+    SolverResult solve(Grid2D<double>& grid, const HeatSource& source) const;
 
     // Print the result of a Jacobi execution
     static void printInfo(const SolverResult& result);

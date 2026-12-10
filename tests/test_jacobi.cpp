@@ -14,7 +14,7 @@ void test_jacobi_and_manufactured() {
 
     // Non-convergence check (maxIterations = 1 on 9x7 must set converged = false)
     UniformSource uniform;
-    Grid2D grid_unconv(9, 7, problem);
+    Grid2D<double> grid_unconv(9, 7, problem);
     JacobiSolver short_solver(SolverOptions(1e-10, 1), problem);
     SolverResult unconv_res = short_solver.solve(grid_unconv, uniform);
     assert(!unconv_res.converged);
@@ -22,7 +22,7 @@ void test_jacobi_and_manufactured() {
     assert(unconv_res.finalUpdate > 1e-10);
 
     // Full convergence on 9x7 uniform
-    Grid2D grid_unif(9, 7, problem);
+    Grid2D<double> grid_unif(9, 7, problem);
     JacobiSolver solver(SolverOptions(1e-10, 100000), problem);
     SolverResult unif_res = solver.solve(grid_unif, uniform);
     assert(unif_res.converged);
@@ -31,7 +31,7 @@ void test_jacobi_and_manufactured() {
 
     // Manufactured solution verification on 17x11: E2 < 0.04 K, E_inf < 0.06 K
     ManufacturedSource manufactured;
-    Grid2D grid_man(17, 11, problem);
+    Grid2D<double> grid_man(17, 11, problem);
     SolverResult man_res = solver.solve(grid_man, manufactured);
     assert(man_res.converged);
 

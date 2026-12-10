@@ -23,11 +23,11 @@ bool throws(const Fn& fn) {
 // TEST 4 - Validation and error handling --------------------------------------
 void test_validation_and_errors() {
     ThermalProblem problem;
-    Grid2D valid_grid(4, 4, problem);
+    Grid2D<double> valid_grid(4, 4, problem);
 
     // Grid2D errors
-    assert(throws<std::invalid_argument>([] { Grid2D bad(2, 3); }));
-    assert(throws<std::invalid_argument>([] { Grid2D bad(3, 0); }));
+    assert(throws<std::invalid_argument>([] { Grid2D<double> bad(2, 3); }));
+    assert(throws<std::invalid_argument>([] { Grid2D<double> bad(3, 0); }));
     assert(throws<std::out_of_range>([&] { (void)valid_grid.getValue(4, 0); }));
     assert(throws<std::invalid_argument>([&] {
         valid_grid.setValue(1, 1, std::numeric_limits<double>::quiet_NaN());

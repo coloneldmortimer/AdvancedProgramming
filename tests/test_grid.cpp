@@ -12,7 +12,7 @@ void test_grid_and_3x3_analytical() {
     ThermalProblem problem;
     const double T_AMB = problem.getTAmb();
 
-    Grid2D test_grid(nx, ny, problem);
+    Grid2D<double> test_grid(nx, ny, problem);
     assert(test_grid.getTotColumns() == nx);
     assert(test_grid.getTotRows() == ny);
 
@@ -29,7 +29,7 @@ void test_grid_and_3x3_analytical() {
 
     // Hand-computed 3x3 simple model check
     UniformSource source;
-    Grid2D grid3(3, 3, problem);
+    Grid2D<double> grid3(3, 3, problem);
     grid3.computeSMTemperature(source, problem);
     assert(std::abs(grid3.getValue(1, 1) - 338.1333403) < 1e-7);
     assert(grid3.getValue(0, 0) == T_AMB);
