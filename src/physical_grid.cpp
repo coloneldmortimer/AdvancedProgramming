@@ -267,5 +267,20 @@ void Grid2D<T>::computeSMTemperature(const HeatSource& source, const ThermalProb
 		return throw std::runtime_error("Error: The specified grid is not a 3x3 grid");
 	}
 }
+
+Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx,std::size_t ny, const ThermalProblem& thermalProblem) {
+    Grid2D<std::size_t> indexMap(nx, ny, thermalProblem);
+
+    std::size_t index = 0;
+
+    for (std::size_t j = 1; j < ny - 1; ++j) {
+        for (std::size_t i = 1; i < nx - 1; ++i) {
+            indexMap.setValue(i, j, index++);
+        }
+    }
+
+    return indexMap;
+}
+
 template class Grid2D<double>;
 template class Grid2D<std::size_t>;

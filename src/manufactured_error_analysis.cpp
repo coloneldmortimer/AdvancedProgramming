@@ -19,7 +19,7 @@ double getManufacturedTemperature(double x, double y, const ThermalProblem& ther
 
 
 // Function to compute manufactured error norms --------------------------------
-ErrorNorms computeManufacturedErrors(const Grid2D& grid, const ThermalProblem& thermalProblem){
+ErrorNorms computeManufacturedErrors(const Grid2D<double>& grid, const ThermalProblem& thermalProblem){
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();
     const std::size_t nx = grid.getTotColumns();

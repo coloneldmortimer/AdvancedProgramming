@@ -10,6 +10,6 @@ struct ErrorNorms {
 };
 
 // Function to compute manufactured error norms
-ErrorNorms computeManufacturedErrors(const Grid2D& grid, const ThermalProblem& problem);
+ErrorNorms computeManufacturedErrors(const Grid2D<double>& grid, const ThermalProblem& problem);
 
 #endif

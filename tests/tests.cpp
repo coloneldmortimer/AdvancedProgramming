@@ -32,10 +32,12 @@ void test_grid_and_3x3_analytical() {
     ThermalProblem problem;
     const double T_AMB = problem.getTAmb();
 
-    Grid2D test_grid(nx, ny, problem);
+    // Test dimensions return function
+    Grid2D<double> test_grid(nx, ny, problem);
     assert(test_grid.getTotColumns() == nx);
     assert(test_grid.getTotRows() == ny);
 
+    // Test index return function
     for (std::size_t j = 0; j < ny; ++j) {
         for (std::size_t i = 0; i < nx; ++i) {
             assert(test_grid.getIndex(i, j) == j * nx + i);
@@ -43,13 +45,29 @@ void test_grid_and_3x3_analytical() {
         }
     }
 
+    // Test set temperature function
     test_grid.setValue(1, 1, 310.5);
     assert(test_grid.getValue(1, 1) == 310.5);
     assert(test_grid.getValue(2, 1) == T_AMB);
 
+    // Test function that builds interior index map
+    Grid2D<std::size_t> indexMap = buildInteriorIndexMap(5, 5, problem);
+
+    assert(indexMap.getValue(1, 1) == 0);
+    assert(indexMap.getValue(2, 1) == 1);
+    assert(indexMap.getValue(3, 1) == 2);
+
+    assert(indexMap.getValue(1, 2) == 3);
+    assert(indexMap.getValue(2, 2) == 4);
+    assert(indexMap.getValue(3, 2) == 5);
+
+    assert(indexMap.getValue(1, 3) == 6);
+    assert(indexMap.getValue(2, 3) == 7);
+    assert(indexMap.getValue(3, 3) == 8);
+
     // Hand-computed 3x3 simple model check
     UniformSource source;
-    Grid2D grid3(3, 3, problem);
+    Grid2D<double> grid3(3, 3, problem);
     grid3.computeSMTemperature(source, problem);
     assert(std::abs(grid3.getValue(1, 1) - 338.1333403) < 1e-7);
     assert(grid3.getValue(0, 0) == T_AMB);
@@ -95,7 +113,7 @@ void test_jacobi_and_manufactured() {
 
     // Non-convergence check (maxIterations = 1 on 9x7 must set converged = false)
     UniformSource uniform;
-    Grid2D grid_unconv(9, 7, problem);
+    Grid2D<double> grid_unconv(9, 7, problem);
     JacobiSolver short_solver(SolverOptions(1e-10, 1), problem);
     SolverResult unconv_res = short_solver.solve(grid_unconv, uniform);
     assert(!unconv_res.converged);
@@ -103,7 +121,7 @@ void test_jacobi_and_manufactured() {
     assert(unconv_res.finalUpdate > 1e-10);
 
     // Full convergence on 9x7 uniform
-    Grid2D grid_unif(9, 7, problem);
+    Grid2D<double> grid_unif(9, 7, problem);
     JacobiSolver solver(SolverOptions(1e-10, 100000), problem);
     SolverResult unif_res = solver.solve(grid_unif, uniform);
     assert(unif_res.converged);
@@ -112,7 +130,7 @@ void test_jacobi_and_manufactured() {
 
     // Manufactured solution verification on 17x11: E2 < 0.04 K, E_inf < 0.06 K
     ManufacturedSource manufactured;
-    Grid2D grid_man(17, 11, problem);
+    Grid2D<double> grid_man(17, 11, problem);
     SolverResult man_res = solver.solve(grid_man, manufactured);
     assert(man_res.converged);
 
@@ -124,11 +142,11 @@ void test_jacobi_and_manufactured() {
 // TEST 4 - Validation and error handling --------------------------------------
 void test_validation_and_errors() {
     ThermalProblem problem;
-    Grid2D valid_grid(4, 4, problem);
+    Grid2D<double> valid_grid(4, 4, problem);
 
     // Grid2D errors
-    assert(throws<std::invalid_argument>([] { Grid2D bad(2, 3); }));
-    assert(throws<std::invalid_argument>([] { Grid2D bad(3, 0); }));
+    assert(throws<std::invalid_argument>([] { Grid2D<double> bad(2, 3); }));
+    assert(throws<std::invalid_argument>([] { Grid2D<double> bad(3, 0); }));
     assert(throws<std::out_of_range>([&] { (void)valid_grid.getValue(4, 0); }));
     assert(throws<std::invalid_argument>([&] {
         valid_grid.setValue(1, 1, std::numeric_limits<double>::quiet_NaN());

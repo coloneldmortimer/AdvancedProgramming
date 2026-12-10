@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <iomanip>
+#include <limits>
 #include <vector>
 
 #include "temperature_info.hpp"
@@ -90,5 +91,8 @@ public:
 	// Compute the temperature of the central point of a simple model (3x3 grid) - Avaiable for 3x3 models only
 	void computeSMTemperature (const HeatSource& source, const ThermalProblem& thermalProblem);	
 };
+
+// Build a Grid2D<std::size_t> mapping interior nodes (i, j) to 0..(nx-2)*(ny-2)-1
+Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem = ThermalProblem());
 
 #endif
