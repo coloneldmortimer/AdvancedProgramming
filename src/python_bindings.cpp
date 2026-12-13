@@ -9,6 +9,7 @@
 #include "physical_grid.hpp"
 #include "thermal_problem.hpp"
 #include "jacobi.hpp"
+#include "source.hpp"
 #include "source_factory.hpp"
 
 namespace py = pybind11;
@@ -139,14 +140,68 @@ py::tuple solvePython(
     const double relativeResidual =
         computeRelativeResidual(result.grid, *source, problem);
 
-    return py::make_tuple(temperatures, relativeResidual);
+    // Get maximum temperature and its position
+    TemperatureInfo maxInfo = result.grid.getMaxTemperature();
+
+
+py::dict configuration;
+
+    configuration["Lx"] = problem.getLx();
+    configuration["Ly"] = problem.getLy();
+    configuration["K"] = problem.getK();
+    configuration["H"] = problem.getH();
+    configuration["T_amb"] = problem.getTAmb();
+
+    configuration["nx"] = nx;
+    configuration["ny"] = ny;
+
+    configuration["T_max"] = maxInfo.value;
+    configuration["x_max"] = maxInfo.x;
+    configuration["y_max"] = maxInfo.y;
+
+    return py::make_tuple(
+        temperatures,
+        relativeResidual,
+        configuration
+    );
 }
+
 
 
 PYBIND11_MODULE(solar_panel_py, m)
 {
     m.doc() = "Python bindings for SolarPanel";
 
+    // Thermal problem
+    py::class_<ThermalProblem>(m, "ThermalProblem")
+        .def(py::init<>());
+
+    // Abstract base class
+    py::class_<HeatSource>(m, "HeatSource")
+        .def(
+            "value",
+            &HeatSource::value
+        );
+
+    // Uniform source
+    py::class_<UniformSource, HeatSource>(
+        m, "UniformSource"
+    )
+        .def(py::init<double>());
+
+    // Hot spot source
+    py::class_<HotSpotSource, HeatSource>(
+        m, "HotSpotSource"
+    )
+        .def(py::init<>());
+
+    // Manufactured source
+    py::class_<ManufacturedSource, HeatSource>(
+        m, "ManufacturedSource"
+    )
+        .def(py::init<>());
+
+    // C++ solver
     m.def(
         "solve",
         &solvePython,
@@ -158,3 +213,4 @@ PYBIND11_MODULE(solar_panel_py, m)
         "Solve the thermal problem and return temperatures and relative residual."
     );
 }
+

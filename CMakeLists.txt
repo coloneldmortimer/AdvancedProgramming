@@ -22,6 +22,10 @@ target_compile_options(solar_panel_lib PRIVATE -Wall -Wextra -Wpedantic)
 set_target_properties(solar_panel_lib PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
+
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
 )
 
 
@@ -58,6 +62,11 @@ pybind11_add_module(solar_panel_py
 
 target_link_libraries(solar_panel_py
     PRIVATE solar_panel_lib
+)
+
+set_target_properties(solar_panel_py PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
 )
 
 # Tests

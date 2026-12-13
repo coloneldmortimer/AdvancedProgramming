@@ -208,7 +208,9 @@ TemperatureInfo Grid2D<T>::getMinTemperature() const{
 		}
 	}
 
-	TemperatureInfo t_min = {min, ind};
+	std::pair<double, double> minCoordinates = indexToCoordinates(ind);
+
+	TemperatureInfo t_min = {min, minCoordinates.first, minCoordinates.second};
 	return t_min;
 }
 
@@ -224,7 +226,9 @@ TemperatureInfo Grid2D<T>::getMaxTemperature() const{
 		}
 	}
 
-	TemperatureInfo t_max = {max, ind};
+	std::pair<double, double> maxCoordinates = indexToCoordinates(ind);
+
+	TemperatureInfo t_max = {max, maxCoordinates.first, maxCoordinates.second};
 	return t_max;
 }
 
@@ -238,11 +242,9 @@ double Grid2D<T>::getDeltaTemperature() const{
 
 template <typename T>
 void Grid2D<T>::printTemperatureInfo() const{
-	std::pair<double, double> maxTemperatureCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
-
 	std::cout << "\nTemperature informations:"
 	<< "\nThe maximum temperature is " << this->getMaxTemperature().value
-	<< " K at point (" << maxTemperatureCoordinates.first << ", " << maxTemperatureCoordinates.second << ")."
+	<< " K at point (" << this->getMaxTemperature().x << ", " << this->getMaxTemperature().y << ")."
 	<< "\nThe mean temperature is " << this->getMeanTemperature() << " K."
 	<< std::endl;
 }
