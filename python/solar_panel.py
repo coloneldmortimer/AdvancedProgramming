@@ -75,6 +75,13 @@ def parse_arguments():
     )
 
     parser.add_argument(
+        "--solver",
+        choices=["jacobi", "eigen"],
+        default="jacobi",
+        help="C++ solver to use"
+    )
+
+    parser.add_argument(
         "--compare",
         action="store_true",
         help="Compare the C++ solution with SciPy"
@@ -117,7 +124,8 @@ def main():
         nx=args.nx,
         ny=args.ny,
         tolerance=args.tolerance,
-        max_iterations=args.max_iterations
+        max_iterations=args.max_iterations,
+        solver=args.solver
     )
 
     print("C++ simulation completed.")
