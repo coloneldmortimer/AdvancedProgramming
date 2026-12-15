@@ -4,10 +4,11 @@
 #include <stdexcept>
 #include <utility>
 #include <limits>
-#include "../include/jacobi.hpp"
-#include "../include/source.hpp"
-#include "../include/thermal_problem.hpp"
-#include "../include/physical_grid.hpp"
+
+#include "jacobi.hpp"
+#include "source.hpp"
+#include "thermal_problem.hpp"
+#include "physical_grid.hpp"
 
 
 SolverOptions::SolverOptions(double tolerance, std::size_t maxIterations):
@@ -50,7 +51,6 @@ jacobiOptions(jacobiOptions), thermalProblem(thermalProblem) {
 
 
 void JacobiSolver::printInfo(const SolverResult& result) {
-    result.grid.printMatrix();
     std::cout << "\nJacobi execution informations:";
 
     if (result.converged == true) {
@@ -94,16 +94,14 @@ SolverResult JacobiSolver::solve(Grid2D<double>& grid,
         !std::isfinite(T_AMB)) {
         throw std::invalid_argument("Invalid physical parameters");
     }
+    Grid2D<double> oldGrid = grid;
+    Grid2D<double> newGrid(nx, ny, this->thermalProblem);
 
-    Grid2D<double> oldGrid(nx, ny, thermalProblem);
-    Grid2D<double> newGrid(nx, ny, thermalProblem);
-
-    double dx = L_X / (nx - 1);
-    double dy = L_Y / (ny - 1);
-    double ax = K / (dx * dx);
-    double ay = K / (dy * dy);
-    double denominator = 2 * (ax + ay) + H;
-
+    double dx = L_X / (nx-1);
+    double dy = L_Y / (ny-1);
+    double ax = K / (dx*dx);
+    double ay = K / (dy*dy);
+    double denominator = 2*(ax+ay) + H;
     std::size_t k = 0;
     double maxChange = 0;
     bool converged = false;

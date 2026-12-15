@@ -27,8 +27,7 @@ private:
     ThermalProblem thermalProblem;
 
 public:
-    JacobiSolver(const SolverOptions& jacobiOptions,
-                 const ThermalProblem& thermalProblem = ThermalProblem());
+    JacobiSolver(const SolverOptions& jacobiOptions, const ThermalProblem& thermalProblem);
 
     // Calculate the solution of the system using the Jacobi method
     // grid: grid to compute

@@ -5,9 +5,10 @@
 #include <stdexcept>
 #include <cmath>
 #include <fstream>
-#include "../include/thermal_problem.hpp"
-#include "../include/physical_grid.hpp"
-#include "../include/validation.hpp"
+
+#include "thermal_problem.hpp"
+#include "physical_grid.hpp"
+#include "validation.hpp"
 
 
 // Constructor with default initial value
@@ -163,13 +164,9 @@ void Grid2D<T>::generateCSV(const std::string filename) const {
 
 	validateOutputFile(filename);
 
-	std::cout << "Creating/opening the CSV file..." << std::endl;
-
     std::ofstream csvFile("output/" + filename);
 	if (!csvFile) {
         throw std::runtime_error("Unable to create/open CSV file");
-    } else {
-		std::cout << "File created/opened with success." << std::endl;
 	}
 
 	csvFile << 	std::setprecision(std::numeric_limits<double>::max_digits10);
@@ -186,7 +183,7 @@ void Grid2D<T>::generateCSV(const std::string filename) const {
     if (!csvFile) {
         throw std::runtime_error("Error while writing CSV file");
     }
-	std::cout << "File updated with success." << std::endl;
+	std::cout << "\nCSV file generated with success." << std::endl;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -211,7 +208,9 @@ TemperatureInfo Grid2D<T>::getMinTemperature() const{
 		}
 	}
 
-	TemperatureInfo t_min = {min, ind};
+	std::pair<double, double> minCoordinates = indexToCoordinates(ind);
+
+	TemperatureInfo t_min = {min, minCoordinates.first, minCoordinates.second};
 	return t_min;
 }
 
@@ -227,7 +226,9 @@ TemperatureInfo Grid2D<T>::getMaxTemperature() const{
 		}
 	}
 
-	TemperatureInfo t_max = {max, ind};
+	std::pair<double, double> maxCoordinates = indexToCoordinates(ind);
+
+	TemperatureInfo t_max = {max, maxCoordinates.first, maxCoordinates.second};
 	return t_max;
 }
 
@@ -241,11 +242,9 @@ double Grid2D<T>::getDeltaTemperature() const{
 
 template <typename T>
 void Grid2D<T>::printTemperatureInfo() const{
-	std::pair<double, double> maxTemperatureCoordinates = this->indexToCoordinates(this->getMaxTemperature().index);
-
 	std::cout << "\nTemperature informations:"
 	<< "\nThe maximum temperature is " << this->getMaxTemperature().value
-	<< " K at point (" << maxTemperatureCoordinates.first << ", " << maxTemperatureCoordinates.second << ")."
+	<< " K at point (" << this->getMaxTemperature().x << ", " << this->getMaxTemperature().y << ")."
 	<< "\nThe mean temperature is " << this->getMeanTemperature() << " K."
 	<< std::endl;
 }
@@ -270,5 +269,20 @@ void Grid2D<T>::computeSMTemperature(const HeatSource& source, const ThermalProb
 		return throw std::runtime_error("Error: The specified grid is not a 3x3 grid");
 	}
 }
+
+Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx,std::size_t ny, const ThermalProblem& thermalProblem) {
+    Grid2D<std::size_t> indexMap(nx, ny, thermalProblem);
+
+    std::size_t index = 0;
+
+    for (std::size_t j = 1; j < ny - 1; ++j) {
+        for (std::size_t i = 1; i < nx - 1; ++i) {
+            indexMap.setValue(i, j, index++);
+        }
+    }
+
+    return indexMap;
+}
+
 template class Grid2D<double>;
 template class Grid2D<std::size_t>;

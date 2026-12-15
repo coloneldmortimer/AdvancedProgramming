@@ -3,7 +3,8 @@
 
 struct TemperatureInfo{
     double value;
-    std::size_t index;
+    double x;
+    double y;
 };
 
 #endif

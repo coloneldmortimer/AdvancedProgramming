@@ -1,7 +1,7 @@
 #ifndef SOURCE_HPP
 #define SOURCE_HPP
 
-#include "../include/thermal_problem.hpp"
+#include "thermal_problem.hpp"
 
 // Abstract class for the heat sources
 class HeatSource {

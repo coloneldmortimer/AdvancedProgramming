@@ -1,7 +1,9 @@
-#include <stdexcept>
-#include "../include/source.hpp"
-#include "../include/thermal_problem.hpp"
 #include <cmath>
+#include <stdexcept>
+
+#include "source.hpp"
+#include "thermal_problem.hpp"
+
 
 // SUPPORT FUNCTIONS -----------------------------------------------------------
 // Function to check coordinates

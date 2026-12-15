@@ -1,6 +1,7 @@
 #include <cmath>
 #include <stdexcept>
-#include "../include/thermal_problem.hpp"
+
+#include "thermal_problem.hpp"
 
 ThermalProblem::ThermalProblem(double L_X,
                                double L_Y,
