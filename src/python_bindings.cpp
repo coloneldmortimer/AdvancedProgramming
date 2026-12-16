@@ -1,3 +1,4 @@
+
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -9,6 +10,7 @@
 #include "physical_grid.hpp"
 #include "thermal_problem.hpp"
 #include "jacobi.hpp"
+#include "eigen_solver.hpp"
 #include "source.hpp"
 #include "source_factory.hpp"
 
@@ -102,7 +104,8 @@ py::tuple solvePython(
     std::size_t nx,
     std::size_t ny,
     double tolerance,
-    std::size_t maxIterations)
+    std::size_t maxIterations,
+    const std::string& solverType)
 {
     if (nx < 3 || ny < 3) {
         throw std::invalid_argument(
@@ -123,28 +126,45 @@ py::tuple solvePython(
 
     Grid2D<double> grid(nx, ny, problem);
 
-    SolverOptions solverOptions(tolerance, maxIterations);
-    JacobiSolver solver(solverOptions, problem);
+    double relativeResidual;
 
-    SolverResult result = solver.solve(grid, *source);
+    if (solverType == "jacobi") {
 
-    if (!result.converged) {
-        throw std::runtime_error(
-            "Jacobi solver did not converge."
+        SolverOptions solverOptions(tolerance, maxIterations);
+        JacobiSolver solver(solverOptions, problem);
+
+        SolverResult result = solver.solve(grid, *source);
+
+        if (!result.converged) {
+            throw std::runtime_error(
+                "Jacobi solver did not converge."
+            );
+        }
+
+        relativeResidual =
+            computeRelativeResidual(result.grid, *source, problem);
+
+    } else if (solverType == "eigen") {
+
+        EigenSolver solver(problem);
+        EigenResult result = solver.solve(grid, *source);
+
+        relativeResidual = result.relativeResidual;
+
+    } else {
+        throw std::invalid_argument(
+            "Unknown solver type: " + solverType
         );
     }
 
     py::array_t<double> temperatures =
-        gridToNumpy(result.grid);
-
-    const double relativeResidual =
-        computeRelativeResidual(result.grid, *source, problem);
+        gridToNumpy(grid);
 
     // Get maximum temperature and its position
-    TemperatureInfo maxInfo = result.grid.getMaxTemperature();
+    TemperatureInfo maxInfo = grid.getMaxTemperature();
 
 
-py::dict configuration;
+    py::dict configuration;
 
     configuration["Lx"] = problem.getLx();
     configuration["Ly"] = problem.getLy();
@@ -210,7 +230,7 @@ PYBIND11_MODULE(solar_panel_py, m)
         py::arg("ny") = 41,
         py::arg("tolerance") = 1e-10,
         py::arg("max_iterations") = 100000,
+        py::arg("solver") = "jacobi",
         "Solve the thermal problem and return temperatures and relative residual."
     );
 }
-

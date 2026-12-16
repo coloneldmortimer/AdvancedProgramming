@@ -24,9 +24,9 @@ Develop a C++ program for computing the steady-state temperature of a simplified
   - Implementation files for the library (`solar_panel_lib`) and `main.cpp` for the CLI executable (`solar_panel`).
 - `tests/tests.cpp`: Four `<cassert>` unit tests.
 - `scripts/test.sh`: Helper script to build and run tests.
-- `CMakeLists.txt`: Build configuration defining `solar_panel_lib`, `solar_panel`, and `tests`.  
+- `CMakeLists.txt`: Build configuration defining `solar_panel_lib`, `solar_panel`, and `tests`.
 
-Modified structures are marked as ==(MOD)== while new structures are marked with ==(NEW)==.  
+Modified structures are marked as ==(MOD)== while new structures are marked with ==(NEW)==.
 Notice that code can differ also in files that are not marked.
 
 ---

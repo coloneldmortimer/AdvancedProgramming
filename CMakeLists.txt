@@ -1,8 +1,11 @@
+
 cmake_minimum_required(VERSION 3.15)
 
 project(SolarPanel LANGUAGES CXX)
 
 include(CTest)
+
+find_package(Eigen3 REQUIRED NO_MODULE)
 
 # Library
 add_library(solar_panel_lib STATIC
@@ -14,32 +17,28 @@ add_library(solar_panel_lib STATIC
     src/source_factory.cpp
     src/thermal_problem.cpp
     src/validation.cpp
+    src/eigen_solver.cpp
 )
 
 target_include_directories(solar_panel_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(solar_panel_lib PUBLIC cxx_std_17)
 target_compile_options(solar_panel_lib PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(solar_panel_lib PRIVATE Eigen3::Eigen)
+
 set_target_properties(solar_panel_lib PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/libraries"
-
     POSITION_INDEPENDENT_CODE ON
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
 )
-
 
 # Application
 add_executable(solar_panel src/main.cpp)
 target_link_libraries(solar_panel PRIVATE solar_panel_lib)
 target_compile_options(solar_panel PRIVATE -Wall -Wextra -Wpedantic)
 
-
-# Required for linking the static library into a Python module
-set_target_properties(solar_panel_lib PROPERTIES
-    POSITION_INDEPENDENT_CODE ON
-)
-
+# Python bindings
 find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 
 if(NOT pybind11_DIR)
@@ -49,6 +48,7 @@ if(NOT pybind11_DIR)
         OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE _pybind11_status
     )
+
     if(_pybind11_status EQUAL 0 AND EXISTS "${_pybind11_cmakedir}")
         set(pybind11_DIR "${_pybind11_cmakedir}")
     endif()
@@ -72,6 +72,7 @@ set_target_properties(solar_panel_py PROPERTIES
 # Tests
 if(BUILD_TESTING)
 
+    # Existing tests
     add_executable(tests
         tests/main_tests.cpp
         tests/test_grid.cpp
@@ -87,4 +88,12 @@ if(BUILD_TESTING)
     add_test(NAME sourcesTests COMMAND tests sources)
     add_test(NAME jacobiTests COMMAND tests jacobi)
     add_test(NAME validationTests COMMAND tests validation)
+
+    # Eigen tests
+    add_executable(ch3_tests tests/CH3_tests.cpp)
+    target_link_libraries(ch3_tests PRIVATE solar_panel_lib)
+    target_compile_options(ch3_tests PRIVATE -Wall -Wextra -Wpedantic)
+
+    add_test(NAME eigenTests COMMAND ch3_tests)
+
 endif()
