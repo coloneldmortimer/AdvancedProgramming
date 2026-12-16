@@ -8,3 +8,4 @@
 *.dSYM
 output/*
 build/*
+python/__pycahce__
