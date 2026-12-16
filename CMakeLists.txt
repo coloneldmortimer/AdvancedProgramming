@@ -10,14 +10,15 @@ find_package(Eigen3 REQUIRED NO_MODULE)
 # Library
 add_library(solar_panel_lib STATIC
     src/CLI_manager.cpp
+    src/eigen_solver.cpp
     src/jacobi.cpp
     src/manufactured_error_analysis.cpp
     src/physical_grid.cpp
-    src/source.cpp
+    src/relative_residual.cpp
     src/source_factory.cpp
+    src/source.cpp
     src/thermal_problem.cpp
     src/validation.cpp
-    src/eigen_solver.cpp
 )
 
 target_include_directories(solar_panel_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

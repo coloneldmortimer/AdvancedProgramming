@@ -182,3 +182,10 @@ Or directly via:
 ```bash
 ctest --test-dir build --output-on-failure
 ```
+
+---
+
+## Credits
+
+- **Mattia Siega:** General structure the project, `Grid2D` class, CLI and argument parsing (`CLI_manager`), `pybind11` Python bindings (`python_bindings.cpp`), unit tests and CTest integration, and Git merge review/conflict resolution.
+- **Alessio Scatigna:** `HeatSource` class hierarchy, `JacobiSolver`, `EigenSolver`, and general `CMakeLists.txt` build structure.
