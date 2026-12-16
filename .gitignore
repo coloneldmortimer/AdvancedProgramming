@@ -8,4 +8,4 @@
 *.dSYM
 output/*
 build/*
-python/__pycahce__
+python/__pycache__/
