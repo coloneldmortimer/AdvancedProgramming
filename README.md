@@ -187,5 +187,7 @@ ctest --test-dir build --output-on-failure
 
 ## Credits
 
-- **Mattia Siega:** General structure the project, `Grid2D` class, CLI and argument parsing (`CLI_manager`), `pybind11` Python bindings (`python_bindings.cpp`), unit tests and CTest integration, and Git merge review/conflict resolution.
-- **Alessio Scatigna:** `HeatSource` class hierarchy, `JacobiSolver`, `EigenSolver`, and general `CMakeLists.txt` build structure.
+- **Mattia Siega (mattiasie.scuola@gmail.com):** General structure the project, `Grid2D` class, CLI and argument parsing (`CLI_manager`), `pybind11` Python bindings (`python_bindings.cpp`), unit tests and CTest integration, and Git merge review/conflict resolution.
+- **Alessio Scatigna (alessioscatigna12@hotmail.com):** `HeatSource` class hierarchy, `JacobiSolver`, `EigenSolver`, and general `CMakeLists.txt` build structure.
+
+For more informations see https://github.com/coloneldmortimer/AdvancedProgramming.
