@@ -12,12 +12,13 @@
 
 
 // Constructor with default initial value
-//using 
 template <typename T>
-Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem): Grid2D(nx, ny, static_cast<T>(thermalProblem.getTAmb()), thermalProblem) {}
+Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem):
+	Grid2D(nx, ny, static_cast<T>(thermalProblem.getTAmb()), thermalProblem) {}
 
 template <typename T>
-Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, T initialValue, const ThermalProblem& thermalProblem): nx(nx), ny(ny), thermalProblem(thermalProblem) {
+Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, T initialValue, const ThermalProblem& thermalProblem):
+	nx(nx), ny(ny), thermalProblem(thermalProblem) {
 
     if (nx < 3 || ny < 3) {
         throw std::invalid_argument("Grid dimensions must be at least 3x3");
@@ -39,6 +40,7 @@ Grid2D<T>::Grid2D(std::size_t nx, std::size_t ny, T initialValue, const ThermalP
 
 // COORDINATE CONVERSIONS
 
+// Flat matrix to index
 template <typename T>
 std::size_t Grid2D<T>::flatToIndex(std::size_t i, std::size_t j) const {
     if (i >= nx || j >= ny) {
@@ -46,13 +48,8 @@ std::size_t Grid2D<T>::flatToIndex(std::size_t i, std::size_t j) const {
     }
     return j * nx + i;
 }
-template <typename T>
-std::size_t Grid2D<T>::sparseToIndex(std::size_t i, std::size_t j) const {
-	if (i == 0 || i >= (nx-1) || j == 0 || j >= (ny-1)) {
-        throw std::out_of_range("Sparse coordinates out of range");
-    }
-	return (j-1)*(nx-2) + (i-1);
-}
+
+// Coordinates of point (x,y) to index
 template <typename T>
 std::size_t Grid2D<T>::coordinatesToIndex(double x, double y) const {
     const double L_X = thermalProblem.getLx();
@@ -71,7 +68,7 @@ std::size_t Grid2D<T>::coordinatesToIndex(double x, double y) const {
     return flatToIndex(i, j);
 }
 
-
+// Flat matrix to coordinates (x,y)
 template <typename T>
 std::pair<double, double> Grid2D<T>::flatToCoordinates(std::size_t i, std::size_t j) const {
     const double L_X = thermalProblem.getLx();
@@ -86,6 +83,7 @@ std::pair<double, double> Grid2D<T>::flatToCoordinates(std::size_t i, std::size_
 	return std::make_pair(x, y);
 }
 
+// Index to flat matrix
 template <typename T>
 std::pair<std::size_t, std::size_t> Grid2D<T>::indexToFlat(std::size_t index) const {
     if (index >= data.size()) {
@@ -98,6 +96,7 @@ std::pair<std::size_t, std::size_t> Grid2D<T>::indexToFlat(std::size_t index) co
     return std::make_pair(i, j);
 }
 
+// Index to coordinates (x,y)
 template <typename T>
 std::pair<double, double> Grid2D<T>::indexToCoordinates(std::size_t index) const {
 	std::pair<std::size_t, std::size_t> flat_coordinates = this->indexToFlat(index);
@@ -110,6 +109,8 @@ std::pair<double, double> Grid2D<T>::indexToCoordinates(std::size_t index) const
 ////////////////////////////////////////////////////////////////////////////////
 
 // GENERAL METHODS
+
+// Get the approximative index of a specified point (x,y)
 template <typename T>
 std::size_t Grid2D<T>::getIndex (std::size_t x, std::size_t y) const {
 	if (x >= nx || y >= ny) {
@@ -119,6 +120,7 @@ std::size_t Grid2D<T>::getIndex (std::size_t x, std::size_t y) const {
 	return flatToIndex(x,y);
 }
 
+// Get the value of temperature of the approximative specified point (x,y)
 template <typename T>
 T Grid2D<T>::getValue(std::size_t x, std::size_t y) const {
     if (x >= nx || y >= ny) {
@@ -128,6 +130,7 @@ T Grid2D<T>::getValue(std::size_t x, std::size_t y) const {
     return data[flatToIndex(x, y)];
 }
 
+// Set the value of temperature at approximative specified point (x,y)
 template <typename T>
 void Grid2D<T>::setValue(std::size_t x, std::size_t y, T value) {
     if (x >= nx || y >= ny) {
@@ -140,14 +143,20 @@ void Grid2D<T>::setValue(std::size_t x, std::size_t y, T value) {
 
     data[flatToIndex(x, y)] = value;
 }
+
+// Get the total number of columns of the flat matrix
 template <typename T>
 std::size_t Grid2D<T>::getTotColumns() const {
 	return(nx);
 }
+
+// Get the total number of rows of the flat matrix
 template <typename T>
 std::size_t Grid2D<T>::getTotRows() const {
 	return(ny);
 }
+
+// Print the matrix
 template <typename T>
 void Grid2D<T>::printMatrix() const {
 	std::cout << "Grid matrix:\n";
@@ -159,6 +168,7 @@ void Grid2D<T>::printMatrix() const {
 	}
 }
 
+// Generate the CSV file
 template <typename T>
 void Grid2D<T>::generateCSV(const std::string filename) const {
 
@@ -190,12 +200,14 @@ void Grid2D<T>::generateCSV(const std::string filename) const {
 
 // TEMPERATURE INFORMATIONS
 
+// Get the mean temperature of the grid
 template <typename T>
 double Grid2D<T>::getMeanTemperature() const{
 	double sum = std::accumulate(data.begin(), data.end(), 0.0);
 	return sum / data.size();
 }
 
+// Get the minimum temperature of the grid and its approximative coordinates
 template <typename T>
 TemperatureInfo Grid2D<T>::getMinTemperature() const{
 	double min = data[0];
@@ -214,6 +226,7 @@ TemperatureInfo Grid2D<T>::getMinTemperature() const{
 	return t_min;
 }
 
+// Get the maximum temperature of the grid and its approximative coordinates
 template <typename T>
 TemperatureInfo Grid2D<T>::getMaxTemperature() const{
 	double max = data[0];
@@ -232,6 +245,7 @@ TemperatureInfo Grid2D<T>::getMaxTemperature() const{
 	return t_max;
 }
 
+// Get the difference between the maximum temperature and ambient temperature
 template <typename T>
 double Grid2D<T>::getDeltaTemperature() const{
     const double T_AMB = thermalProblem.getTAmb();
@@ -239,7 +253,7 @@ double Grid2D<T>::getDeltaTemperature() const{
 	return this->getMaxTemperature().value - T_AMB;
 }
 
-
+// Print temperature informations
 template <typename T>
 void Grid2D<T>::printTemperatureInfo() const{
 	std::cout << "\nTemperature informations:"
@@ -270,6 +284,7 @@ void Grid2D<T>::computeSMTemperature(const HeatSource& source, const ThermalProb
 	}
 }
 
+// Build the grid representing the interior grid
 Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx,std::size_t ny, const ThermalProblem& thermalProblem) {
     Grid2D<std::size_t> indexMap(nx, ny, thermalProblem);
 

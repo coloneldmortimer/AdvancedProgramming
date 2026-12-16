@@ -20,6 +20,9 @@ private:
 public:
     EigenSolver(const ThermalProblem& thermalProblem = ThermalProblem());
 
+    // Calculate the solution of the system using the Eigen solver
+    // grid: grid to compute
+    // source: source to use in the computation
     EigenResult solve(Grid2D<double>& grid, const HeatSource& source) const;
 };
 

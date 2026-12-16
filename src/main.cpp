@@ -13,6 +13,7 @@
 #include "source_factory.hpp"
 #include "manufactured_error_analysis.hpp"
 
+// Compute relative residuals
 double computeRelativeResidual(
     const Grid2D<double>& grid,
     const HeatSource& source,
@@ -68,41 +69,38 @@ double computeRelativeResidual(
     return std::sqrt(residualSquared / rhsSquared);
 }
 
-
+// Print simulation statistics:
+// - Grid size
+// - Interior unknows
+// - Matrix non-zeros
+// - Relative residual
+// - Maximum temperature
+// - Maximum coordinates
+// - Mean temperature
 void printSimulationStatistics(
     const Grid2D<double>& grid,
     const ThermalProblem& problem,
     const HeatSource& source)
 {
+    // Get grid dimensions
     const std::size_t nx = grid.getTotColumns();
     const std::size_t ny = grid.getTotRows();
 
+    // Calculate number of interior unknows
     const std::size_t interiorUnknowns = (nx - 2) * (ny - 2);
 
-    // Nonzero elements of the five-point finite difference matrix
+    // Calculate number of nonzero elements of the five-point finite difference matrix
     const std::size_t matrixNonzeros =
         5 * interiorUnknowns - 2 * (nx - 2) - 2 * (ny - 2);
 
     const double dx = problem.getLx() / (nx - 1);
     const double dy = problem.getLy() / (ny - 1);
 
-    // Find maximum temperature and its physical coordinates
-    double maxTemperature = -std::numeric_limits<double>::infinity();
-    double xMax = 0.0;
-    double yMax = 0.0;
 
-    for (std::size_t j = 0; j < ny; ++j) {
-        for (std::size_t i = 0; i < nx; ++i) {
-
-            const double temperature = grid.getValue(i, j);
-
-            if (temperature > maxTemperature) {
-                maxTemperature = temperature;
-                xMax = i * dx;
-                yMax = j * dy;
-            }
-        }
-    }
+    TemperatureInfo maxTemperatureInfo = grid.getMaxTemperature();
+    const double maxTemperature = maxTemperatureInfo.value;
+    double xMaxTemperature = maxTemperatureInfo.x;
+    double yMaxTemperature = maxTemperatureInfo.y;
 
     const double meanTemperature = grid.getMeanTemperature();
 
@@ -129,7 +127,7 @@ void printSimulationStatistics(
               << maxTemperature << " K\n";
 
     std::cout << "Maximum coordinates: ("
-              << xMax << ", " << yMax << ") m\n";
+              << xMaxTemperature << ", " << yMaxTemperature << ") m\n";
 
     std::cout << "Mean temperature: "
               << meanTemperature << " K\n";
@@ -142,7 +140,7 @@ int main(int argc, char* argv[])
         // Parse and check arguments
         ProgramOptions options = parseArguments(argc, argv);
 
-        // Create the selected heat source
+        // Create the select heat source
         std::unique_ptr<HeatSource> source = createSource(options);
 
         // Create thermal problem and solver options
@@ -160,14 +158,14 @@ int main(int argc, char* argv[])
                   << options.sourceType
                   << " heat source:\n";
 
-        // Calculate solution
+        // Calculate jacobi solution
         SolverResult jacobiResult = gridSolver.solve(grid, *source);
 
         // Print solver information
         gridSolver.printInfo(jacobiResult);
 
         if (jacobiResult.converged) {
-            // Print matrix:
+            // Print matrix
             jacobiResult.grid.printMatrix();
 
             // Print simulation statistics
@@ -177,7 +175,7 @@ int main(int argc, char* argv[])
                 *source
             );
 
-            // Manufactured solution error norms
+            // Print manufactured solution error norms if manufactured source has been used
             if (options.sourceType == "manufactured") {
 
                 ErrorNorms err = computeManufacturedErrors(
@@ -190,7 +188,7 @@ int main(int argc, char* argv[])
                 std::cout << "E_inf: " << err.eInf << " K\n";
             }
 
-            // Generate CSV output
+            // Generate CSV output file
             jacobiResult.grid.generateCSV(options.outputFile);
 
         } else {

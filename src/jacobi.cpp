@@ -81,6 +81,7 @@ SolverResult JacobiSolver::solve(Grid2D<double>& grid,
     const double H = thermalProblem.getH();
     const double T_AMB = thermalProblem.getTAmb();
 
+    // Check physical parameters
     if (nx < 3 || ny < 3 ||
         this->jacobiOptions.tolerance <= 0 ||
         !std::isfinite(this->jacobiOptions.tolerance) ||
@@ -94,9 +95,12 @@ SolverResult JacobiSolver::solve(Grid2D<double>& grid,
         !std::isfinite(T_AMB)) {
         throw std::invalid_argument("Invalid physical parameters");
     }
+
+    // Initialize the two grids used for the computation
     Grid2D<double> oldGrid = grid;
     Grid2D<double> newGrid(nx, ny, this->thermalProblem);
 
+    // Grid spacing and coefficients
     double dx = L_X / (nx-1);
     double dy = L_Y / (ny-1);
     double ax = K / (dx*dx);
@@ -106,6 +110,7 @@ SolverResult JacobiSolver::solve(Grid2D<double>& grid,
     double maxChange = 0;
     bool converged = false;
 
+    // Execute the iterations
     while (k < this->jacobiOptions.maxIterations) {
         maxChange = 0;
 
@@ -141,6 +146,7 @@ SolverResult JacobiSolver::solve(Grid2D<double>& grid,
         }
     }
 
+    // Build the object and return it
     grid = oldGrid;
     SolverResult result(grid, converged, k, maxChange);
     return result;

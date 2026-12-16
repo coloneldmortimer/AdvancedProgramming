@@ -98,7 +98,7 @@ double computeRelativeResidual(
 }
 
 
-// Run the simulation and return temperatures and relative residual.
+// Run the simulation and return temperatures and relative residual
 py::tuple solvePython(
     const std::string& sourceType,
     std::size_t nx,
@@ -107,12 +107,14 @@ py::tuple solvePython(
     std::size_t maxIterations,
     const std::string& solverType)
 {
+    // Check grid dimensions
     if (nx < 3 || ny < 3) {
         throw std::invalid_argument(
             "Grid dimensions must be at least 3."
         );
     }
 
+    // Create program options object
     ProgramOptions options;
     options.nx = nx;
     options.ny = ny;
@@ -120,14 +122,20 @@ py::tuple solvePython(
     options.tolerance = tolerance;
     options.maxIterations = maxIterations;
 
+    // Declare thermal problem object
     ThermalProblem problem;
 
+    // Create the source object
     auto source = createSource(options);
 
+    // Create a double temperature grid of dimensions nx x ny
+    // using thermal problem constants
     Grid2D<double> grid(nx, ny, problem);
 
+    // Declare relative residual error
     double relativeResidual;
 
+    // Solve the matrix with the given solver (jacobi or eigen)
     if (solverType == "jacobi") {
 
         SolverOptions solverOptions(tolerance, maxIterations);
@@ -157,13 +165,13 @@ py::tuple solvePython(
         );
     }
 
-    py::array_t<double> temperatures =
-        gridToNumpy(grid);
+    // Create a numpy array with grid temperatures
+    py::array_t<double> temperatures = gridToNumpy(grid);
 
     // Get maximum temperature and its position
     TemperatureInfo maxInfo = grid.getMaxTemperature();
 
-
+    // Define configuration parameters for python solver
     py::dict configuration;
 
     configuration["Lx"] = problem.getLx();
@@ -179,6 +187,7 @@ py::tuple solvePython(
     configuration["x_max"] = maxInfo.x;
     configuration["y_max"] = maxInfo.y;
 
+    // Return the result
     return py::make_tuple(
         temperatures,
         relativeResidual,
@@ -230,7 +239,7 @@ PYBIND11_MODULE(solar_panel_py, m)
         py::arg("ny") = 41,
         py::arg("tolerance") = 1e-10,
         py::arg("max_iterations") = 100000,
-        py::arg("solver") = "jacobi",
+        py::arg("solver") = "eigen",
         "Solve the thermal problem and return temperatures and relative residual."
     );
 }

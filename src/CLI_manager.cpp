@@ -6,7 +6,7 @@
 #include "CLI_manager.hpp"
 #include "validation.hpp"
 
-// Manage the parsing of arguments
+
 ProgramOptions parseArguments(int argc, char* argv[]) {
 
     ProgramOptions options;
@@ -15,6 +15,7 @@ ProgramOptions parseArguments(int argc, char* argv[]) {
 
         std::string arg = argv[i];
 
+        // Check if help message is needed
         if (arg == "--help") {
             printHelp();
             std::exit(0);
@@ -25,6 +26,9 @@ ProgramOptions parseArguments(int argc, char* argv[]) {
             throw std::invalid_argument("Missing value for " + arg);
 
         std::string value = argv[++i];
+
+
+        // Check if inserted values are consistent
 
         if (arg == "--nx") {
             std::size_t pos;
