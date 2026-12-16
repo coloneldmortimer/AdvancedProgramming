@@ -22,9 +22,6 @@ private:
 	// Method that returns the index in the vector of the point (i,j) of the flat grid
 	std::size_t flatToIndex(std::size_t i, std::size_t j) const;
 
-	// Method that returns the index in the vector of the point (i,j) of the sparse matrix
-	std::size_t sparseToIndex(std::size_t i, std::size_t j) const;
-
 	// Method that returns the approximated index in the vector of the point (x,y)
 	std::size_t coordinatesToIndex(double x, double y) const;
 
@@ -44,13 +41,13 @@ public:
 	Grid2D (std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem = ThermalProblem());
 	Grid2D (std::size_t nx, std::size_t ny, T initialValue, const ThermalProblem& thermalProblem = ThermalProblem());
 
-	// Method that from returns the index of the point (x,y) of the flat matrix in the vector
+	// Method that returns the approximative index of the point (x,y)
 	std::size_t getIndex (std::size_t x, std::size_t y) const;
 
-	// Method that returns the value of the point (x,y) of the matrix
+	// Method that returns the value at the approximate point (x,y) of the matrix
 	T getValue (std::size_t x, std::size_t y) const;
 	
-	// Method that sets the temperature of a point
+	// Method that sets the specified value of a temperature to approximatively point (x,y)
 	void setValue(std::size_t x, std::size_t y, T value);
 
 	// Method that returns the total number of columns of the flat matrix
@@ -62,19 +59,21 @@ public:
 	// Method for printing the vector in matrix form
 	void printMatrix() const;
 
-	// Method to generate a CSV file with matrix data
+	// Method that generates a CSV file with matrix data and saves it with specified filename
 	void generateCSV(const std::string filename) const;
 
 
 
 	// Method that returns the minimum temperature (and its index) of the solar panel grid
 	// getMinTemperature().value for minimum temperature
-	// getMinTemperature().index fir minimum temperature index
+	// getMinTemperature().x for minimum temperature x coordinate
+	// getMinTemperature().y for minimum temperature y coordinate
 	TemperatureInfo getMinTemperature() const;
 
 	// Method that returns the maximum temperature (and its index) of the solar panel grid
 	// getMaxTemperature().value for maximum temperature
-	// getMaxTemperature().index fir maximum temperature index
+	// getMaxTemperature().x for maximum temperature x coordinate
+	// getMaxTemperature().y for maximum temperature y coordinate
 	TemperatureInfo getMaxTemperature() const;
 
 	// Method that returns the mean temperature of the solar panel grid
@@ -88,11 +87,12 @@ public:
 
 
 
-	// Compute the temperature of the central point of a simple model (3x3 grid) - Avaiable for 3x3 models only
+	// Compute the temperature of the central point of a simple model (3x3 grid) for a specified source and thermalProblem
+	// Avaiable for 3x3 models only
 	void computeSMTemperature (const HeatSource& source, const ThermalProblem& thermalProblem);	
 };
 
-// Build a Grid2D<std::size_t> mapping interior nodes (i, j) to 0..(nx-2)*(ny-2)-1
+// Vector mapping interior nodes (i, j) to 0..(nx-2)*(ny-2)-1
 Grid2D<std::size_t> buildInteriorIndexMap(std::size_t nx, std::size_t ny, const ThermalProblem& thermalProblem = ThermalProblem());
 
 #endif

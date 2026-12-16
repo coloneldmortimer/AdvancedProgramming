@@ -1,4 +1,3 @@
-
 import argparse
 import sys
 from pathlib import Path
@@ -77,7 +76,7 @@ def parse_arguments():
     parser.add_argument(
         "--solver",
         choices=["jacobi", "eigen"],
-        default="jacobi",
+        default="eigen",
         help="C++ solver to use"
     )
 

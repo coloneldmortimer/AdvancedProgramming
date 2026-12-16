@@ -4,30 +4,33 @@
 
 ### Project track: [1 - Solar panel](https://github.com/pcafrica/apcs_2026-2027/blob/main/projects/project_1_solar_panel.md)
 
-Develop a C++ program for computing the steady-state temperature of a simplified photovoltaic panel. The work starts from a transparent standard-library implementation and grows into a reusable library with sparse solvers, tests, CMake, Python bindings, and comparison with SciPy.
+Develop a C++ program for computing the steady-state temperature of a simplified photovoltaic panel. Starting from a standard-library Jacobi baseline (Checkpoint 1), the project evolves into a reusable C++ library with templates, dynamic polymorphism, CMake, CTest (Checkpoint 2), an Eigen sparse direct solver, `pybind11` Python bindings, and SciPy verification/visualization (Checkpoint 3).
 
 ---
 
 ## Repository Structure
 
 - `include/`
-  - `thermal_problem.hpp`: `ThermalProblem` class encapsulating domain dimensions (L_X, L_Y) and physical constants (K, H, T_AMB).
-  - `temperature_info.hpp`: `TemperatureInfo` struct storing a temperature value and its flat index.
-  - ==(MOD)== `source.hpp`: Abstract `HeatSource` interface and concrete implementations (`UniformSource`, `HotSpotSource`, `ManufacturedSource`).
-  - ==(NEW)== `source_factory.hpp`: Runtime function (`createSource`) returning `std::unique_ptr<HeatSource>`.
-  - ==(MOD)== `physical_grid.hpp`: `Grid2D<T>` class template managing the 2D grid, coordinate conversions, diagnostics, and CSV output.
+  - `thermal_problem.hpp`: `ThermalProblem` class encapsulating domain dimensions (`L_X`, `L_Y`) and physical constants (`K`, `H`, `T_AMB`).
+  - `temperature_info.hpp`: `TemperatureInfo` struct storing a temperature value and its physical `(x, y)` coordinates.
+  - `physical_grid.hpp`: `Grid2D<T>` class template managing the 2D grid, coordinate/index conversions, diagnostics, and CSV export.
+  - `source.hpp`: Abstract `HeatSource` interface and concrete subclasses (`UniformSource`, `HotSpotSource`, `ManufacturedSource`).
+  - `source_factory.hpp`: Runtime factory (`createSource`) returning `std::unique_ptr<HeatSource>`.
   - `jacobi.hpp`: Declaration of the Jacobi iterative solver (`getJacobiSolution`) and summary printer (`printJacobiInfo`).
-  - ==(NEW)== `manufactured_error_analysis.hpp`: `ErrorNorms` and `computeManufacturedErrors` for manufactured-solution validation.
-  - ==(NEW)== `CLI_manager.hpp`: `ProgramOptions`, `parseArguments`, and `printHelp` needed to manage CLI inputs.
-  - ==(NEW)== `validation.hpp`: `validateOutputFile` needed to validate output file name (it must end with '.csv').
+  - `eigen_solver.hpp`: `EigenResult` and `EigenSolver` assembling and solving the sparse system via Eigen.
+  - `manufactured_error_analysis.hpp`: `ErrorNorms` and `computeManufacturedErrors` for manufactured-solution error evaluation.
+  - `CLI_manager.hpp`: `ProgramOptions`, `parseArguments`, and `printHelp` needed to manage CLI inputs.
+  - `validation.hpp`: `validateOutputFile` needed to validate output file name (it must end with '.csv').
 - `src/`
-  - Implementation files for the library (`solar_panel_lib`) and `main.cpp` for the CLI executable (`solar_panel`).
-- `tests/tests.cpp`: Four `<cassert>` unit tests.
-- `scripts/test.sh`: Helper script to build and run tests.
-- `CMakeLists.txt`: Build configuration defining `solar_panel_lib`, `solar_panel`, and `tests`.
-
-Modified structures are marked as ==(MOD)== while new structures are marked with ==(NEW)==.
-Notice that code can differ also in files that are not marked.
+  - Library sources compiled into `solar_panel_lib`, `python_bindings.cpp` for the `solar_panel_py` module, and `main.cpp` for the `solar_panel` CLI executable.
+- `python/`
+  - `solar_panel.py`: Python CLI entry point calling `solar_panel_py`, SciPy comparison, and plotting.
+  - `compare_solutions.py`: Independent SciPy sparse assembly (`scipy.sparse.lil_matrix` + `spsolve`) and comparison against the C++ binding.
+  - `panel_visualizer.py`: 2D temperature field visualization (`matplotlib`).
+- `tests/`
+  - `main_tests.cpp`, `test_grid.cpp`, `test_sources.cpp`, `test_jacobi.cpp`, `test_eigen.cpp`, `test_validation.cpp`: Unit tests for grid, sources, Jacobi/manufactured accuracy, validation and Eigen sparse solver ($3 \times 3$ and $33 \times 21$).
+- `scripts/`: `build.sh` and `test.sh` helper scripts.
+- `CMakeLists.txt`: CMake configuration defining `solar_panel_lib`, `solar_panel`, `solar_panel_py`, `tests`, and CTest targets.
 
 ---
 
@@ -35,40 +38,47 @@ Notice that code can differ also in files that are not marked.
 
 ### Template Design (`Grid2D<T>`)
 
-`Grid2D<T>` stores the complete grid in a flat `std::vector<T>`, manages conversions between coordinates and matrix/vector indeces and implement methods to access and visualize grid data (such as `printMatrix()` or `generateCSV(...)`) in a single class template. This avoids duplicating grid management, sizing validation, and 2D accessors across different element types, such as `Grid2D<double>` or `Grid2D<std::size_t>`.
-
-### Grid Representation & Coordinate Conversions
-
-For an $N_x \times N_y$ grid ($N_x \ge 3$, $N_y \ge 3$):
-
-- **Flat index:** $\text{index}(i, j) = j \cdot N_x + i$  
-- **Physical coordinates:** $x_i = L_x \frac{i}{N_x - 1}$, $y_j = L_y \frac{j}{N_y - 1}$
-- **Boundary initialization:** All nodes are initialized to `T_AMB` ($298.15\text{ K}$) by default, keeping Dirichlet boundaries fixed at `T_AMB`.
-
-### $3 \times 3$ Analytical Verification
-
-For a $3 \times 3$ grid, $\Delta x = 0.8\text{ m}$ and $\Delta y = 0.5\text{ m}$, leaving a single interior unknown at $(x_1, y_1) = (0.8, 0.5)$.
-`Grid2D<T>::computeSMTemperature` computes its exact discrete value:  
-$$T_{1,1} = T_{\text{amb}} + \frac{600}{2K\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2}\right) + H} \approx 338.1333403\text{ K}$$
-
----
+`Grid2D<T>` stores the complete $N_x \times N_y$ grid ($N_x \ge 3$, $N_y \ge 3$) in a flat row-major `std::vector<T>` (`index(i, j) = j * nx + i`), centralizing bounds checking, coordinate conversions ($x_i = L_x \frac{i}{N_x - 1}$, $y_j = L_y \frac{j}{N_y - 1}$), and element access in a single class template. Explicit instantiations (`Grid2D<double>` and `Grid2D<std::size_t>`) avoid duplicating container logic across data types.
 
 ### Dynamic Polymorphism (`HeatSource`)
 
-`HeatSource` defines a virtual destructor and `virtual double value(double x, double y, const ThermalProblem& thermalProblem) const = 0`. Three concrete sources derive from it:
+`HeatSource` defines a virtual destructor and `virtual double value(double x, double y, const ThermalProblem& thermalProblem) const = 0`. Three concrete sources derive from it and are selected at run time through `std::unique_ptr<HeatSource>` (`createSource`):
 
 - `UniformSource`: constant $600\text{ W/m}^2$ source.
 - `HotSpotSource`: $1200\text{ W/m}^2$ inside $[0.60, 1.00] \times [0.35, 0.65]\text{ m}$, $600\text{ W/m}^2$ elsewhere.
 - `ManufacturedSource`: source term matching $T_{\text{exact}}(x, y) = T_{\text{amb}} + 20 \sin(\pi x / L_x) \sin(\pi y / L_y)$.
 
-At run time, `createSource(options)` returns a `std::unique_ptr<HeatSource>` selected from `--source`.
+### Solvers (`JacobiSolver` & `EigenSolver`)
 
-### Jacobi Solver & Error Handling
+- **`JacobiSolver`**: Uses two full `Grid2D<double>` buffers (`oldGrid` and `newGrid`) swapped each sweep, stopping when $d = \max_{i,j}|T^{(k+1)}_{i,j} - T^{(k)}_{i,j}| \le \text{tolerance}$ or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iterations`, and final $d$).
+- **`EigenSolver`**: Assembles the $(N_x - 2)(N_y - 2)$ interior five-point finite-difference system into `Eigen::SparseMatrix<double>` via `Eigen::Triplet<double>`, solves it directly with `Eigen::SparseLU` (verifying `solver.info() == Eigen::Success` after factorization and solve, plus `allFinite()`), and returns `EigenResult` with `unknowns`, `nonZeros`, and the relative residual $\|b - A t\|_2 / \|b\|_2$.
 
-`JacobiSolver` takes `SolverOptions` (`tolerance`, `maxIterations`) and a `ThermalProblem`, uses two full `Grid2D<double>` buffers (`oldGrid` and `newGrid`) swapped each sweep, and returns a `SolverResult` containing the solution grid, `converged` flag, `iterations`, and last maximum update $d$.
+### Python Bindings (`solar_panel_py`)
 
-- Invalid grid sizes, non-positive physical/solver parameters, non-finite values, unknown sources, and invalid output paths throw `std::invalid_argument`, `std::out_of_range`, or `std::runtime_error`.
-- Failure to converge within `maxIterations` sets `SolverResult::converged = false` and returns the last computed grid and $d$.
+`src/python_bindings.cpp` exposes `ThermalProblem`, `HeatSource` (`UniformSource`, `HotSpotSource`, `ManufacturedSource`), and `solve(source, nx, ny, tolerance, max_iterations, solver)` to Python. Temperatures are returned as a 2D `numpy.ndarray` of shape `(ny, nx)` where entry `[j, i]` corresponds to $T_{i,j}$, together with the relative residual and a configuration dictionary.
+
+---
+
+## Dependencies
+
+Ensure the following tools and libraries are available on your system before building:
+
+| Dependency | Tested Version | License | Purpose |
+| :--- | :--- | :--- | :--- |
+| CMake | $\ge 3.15$ | BSD-3-Clause | Build & CTest orchestration |
+| C++17 compiler | AppleClang / GCC / Clang | — | Core C++ compilation |
+| Eigen3 | `5.0.1` | MPL-2.0 (with Apache-2.0, BSD-3-Clause, Minpack components) | Sparse matrix assembly & `SparseLU` |
+| pybind11 | `3.1.0` | BSD-3-Clause | C++/Python bindings (`solar_panel_py`) |
+| NumPy | `2.4.3` | BSD-3-Clause | 2D temperature arrays in Python |
+| SciPy | `1.18.1` | BSD-3-Clause | Reference `spsolve` comparison |
+| Matplotlib | `3.11.2` | PSF-based (Matplotlib license) | 2D thermal plotting |
+
+On macOS (Homebrew) and Python (`pip3`), dependencies can be installed externally via:
+
+```bash
+brew install cmake eigen
+pip3 install pybind11 numpy scipy matplotlib
+```
 
 ---
 
@@ -76,13 +86,23 @@ At run time, `createSource(options)` returns a `std::unique_ptr<HeatSource>` sel
 
 ### Build
 
-Configure and build all targets (`solar_panel_lib`, `solar_panel`, `tests`) with:
+Configure and build all targets (`solar_panel_lib`, `solar_panel`, `solar_panel_py`, `tests`) with:
 
 ```bash
-`./scripts/build.sh`
+./scripts/build.sh
 ```
 
-Run the CLI application (defaults: `--nx 65 --ny 41 --source uniform --tolerance 1e-10 --max-iterations 100000 --output temperature.csv`):
+Or manually:
+
+```bash
+mkdir -p build
+cmake -S . -B build
+cmake --build build
+```
+
+### C++ CLI Execution
+
+Run with default parameters (`--nx 65 --ny 41 --source uniform --tolerance 1e-10 --max-iterations 100000 --output temperature.csv`):
 
 ```bash
 ./build/solar_panel
@@ -91,9 +111,9 @@ Run the CLI application (defaults: `--nx 65 --ny 41 --source uniform --tolerance
 Or by specifing one or more parameters as following:
 
 ```bash
-./build/solar_panel --nx 17 --ny 11 --source manufactured \                              
-            --tolerance 1e-10 --max-iterations 100000 \
-            --output temperature.csv
+./build/solar_panel --nx 33 --ny 21 --source hotspot \
+                    --tolerance 1e-10 --max-iterations 100000 \
+                    --output temperature.csv
 ```
 
 Accepted arguments are:
@@ -109,23 +129,56 @@ Accepted arguments are:
 --help                 Show this help message
 ```
 
-### CSV Output
+When converged, the executable reports grid size, interior unknowns, matrix nonzeros, relative residual, maximum temperature and its coordinates, mean temperature (plus $E_2$ and $E_\infty$ for `manufactured`), and writes `output/<filename>` with header `x,y,temperature` at `std::numeric_limits<double>::max_digits10` precision.
 
-When converged, the program writes `output/<filename>` with header `x,y,temperature` and prints each element of the vector sequentally with `std::numeric_limits<double>::max_digits10`.
+### Python Verification & Visualization
+
+Run the $33 \times 21$ manufactured-solution comparison against SciPy (`spsolve`) using `EigenSolver` (or `jacobi`):
+
+```bash
+python3 python/solar_panel.py --nx 33 --ny 21 --source manufactured --solver eigen --compare
+```
+
+To also display and save the temperature heatmap to `output/temperature_distribution.png`, add `--plot`.
+
+---
+
+## Results & Analysis ($33 \times 21$ Grid)
+
+### C++ (`EigenSolver`) vs. SciPy (`spsolve`) — Manufactured Case
+
+On the $33 \times 21$ grid ($589$ interior unknowns, $2845$ matrix nonzeros) with `ManufacturedSource`:
+
+| Metric | Value |
+| :--- | :--- |
+| Relative solution difference ($d_{\text{rel}} = \|t_{\text{C++}} - t_{\text{SciPy}}\|_2 / \|t_{\text{SciPy}}\|_2$) | `6.9214794362e-16` |
+| Maximum absolute difference | `5.6843418861e-13 K` |
+| C++ relative residual | `1.3714818082e-15` |
+| SciPy relative residual | `1.2977716608e-15` |
+
+Since $d_{\text{rel}} \approx 6.92 \times 10^{-16} \ll 10^{-8}$, the C++ Eigen sparse assembly/solve matches the SciPy reference down to machine precision.
+
+### Hot-Spot Case ($33 \times 21$)
+
+Running the hot-spot source on the $33 \times 21$ grid yields:
+- **Interior unknowns:** `589`, **Matrix nonzeros:** `2845`
+- **Maximum temperature:** `370.3149634 K` at **`(0.8, 0.5) m`**
+- **Mean temperature:** `327.4508795 K`
+
+The maximum temperature occurs at `(0.8, 0.5) m` because this point is both the **geometric center of the panel** ($[0, 1.6] \times [0, 1.0]\text{ m}$, maximally distant from all four isothermal edges fixed at $T_{\text{amb}} = 298.15\text{ K}$) and the **center of the hot-spot region** ($[0.60, 1.00] \times [0.35, 0.65]\text{ m}$, where heat generation doubles from $600$ to $1200\text{ W/m}^2$).
 
 ---
 
 ## Tests
 
-Checkpoint 2 tests are located in `tests/tests.cpp` and use `<cassert>` (with `#undef NDEBUG` so checks remain active under `-O2`):
-
-1. `test_grid_and_3x3_analytical`: `Grid2D` indexing, boundary initialization, `setValue`/`getValue`, and $3 \times 3$ closed-form check ($\approx 338.1333403\text{ K}$).
-2. `test_polymorphic_sources`: runtime selection of `UniformSource`, `HotSpotSource`, and `ManufacturedSource` through `std::unique_ptr<HeatSource>`.
-3. `test_jacobi_and_manufactured`: non-convergence flag (`maxIterations = 1`), $9 \times 7$ uniform convergence, and $17 \times 11$ manufactured-solution verification ($E_2 < 0.04\text{ K}$, $E_\infty < 0.06\text{ K}$).
-4. `test_validation_and_errors`: exceptions for invalid grid sizes, out-of-range/non-finite inputs, invalid `ThermalProblem`/`SolverOptions`, unknown sources, and invalid `.csv` output paths.
-
-Run tests with:
+All tests are registered with CTest (`gridTests`, `sourcesTests`, `jacobiTests`, `eigenTests`, `validationTests`). Run the full suite with:
 
 ```bash
-./build/tests
+./scripts/test.sh
+```
+
+Or directly via:
+
+```bash
+ctest --test-dir build --output-on-failure
 ```

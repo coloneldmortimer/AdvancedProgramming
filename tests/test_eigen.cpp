@@ -9,7 +9,7 @@
 #include "../include/thermal_problem.hpp"
 
 
-// TEST 1 - Eigen solution for a 3x3 grid
+// TEST 1 - Eigen solution for a 3x3 grid --------------------------------------
 void test_eigen_3x3() {
 
     ThermalProblem problem;
@@ -32,7 +32,7 @@ void test_eigen_3x3() {
 }
 
 
-// TEST 2 - Sparse matrix for a 33x21 grid
+// TEST 2 - Sparse matrix for a 33x21 grid -------------------------------------
 void test_eigen_sparse_matrix() {
 
     ThermalProblem problem;
@@ -46,15 +46,4 @@ void test_eigen_sparse_matrix() {
     assert(result.unknowns == 589);
     assert(result.nonZeros == 2845);
     assert(result.relativeResidual < 1e-10);
-}
-
-
-int main() {
-
-    test_eigen_3x3();
-    test_eigen_sparse_matrix();
-
-    std::cout << "All CH3 tests passed.\n";
-
-    return 0;
 }

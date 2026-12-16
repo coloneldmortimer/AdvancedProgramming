@@ -78,6 +78,7 @@ if(BUILD_TESTING)
         tests/test_grid.cpp
         tests/test_sources.cpp
         tests/test_jacobi.cpp
+        tests/test_eigen.cpp
         tests/test_validation.cpp
     )
 
@@ -87,13 +88,7 @@ if(BUILD_TESTING)
     add_test(NAME gridTests COMMAND tests grid)
     add_test(NAME sourcesTests COMMAND tests sources)
     add_test(NAME jacobiTests COMMAND tests jacobi)
+    add_test(NAME eigenTests COMMAND tests eigen)
     add_test(NAME validationTests COMMAND tests validation)
-
-    # Eigen tests
-    add_executable(ch3_tests tests/CH3_tests.cpp)
-    target_link_libraries(ch3_tests PRIVATE solar_panel_lib)
-    target_compile_options(ch3_tests PRIVATE -Wall -Wextra -Wpedantic)
-
-    add_test(NAME eigenTests COMMAND ch3_tests)
-
+    
 endif()

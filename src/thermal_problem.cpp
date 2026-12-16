@@ -10,6 +10,7 @@ ThermalProblem::ThermalProblem(double L_X,
                                double T_AMB)
     : L_X(L_X), L_Y(L_Y), K(K), H(H), T_AMB(T_AMB) {
 
+    // Checks if values are non positive
     if (L_X <= 0.0 || L_Y <= 0.0 || K <= 0.0 || H <= 0.0 ||
         !std::isfinite(L_X) || !std::isfinite(L_Y) ||
         !std::isfinite(K) || !std::isfinite(H) || !std::isfinite(T_AMB)) {

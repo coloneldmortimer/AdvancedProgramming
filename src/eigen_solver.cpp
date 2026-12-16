@@ -10,6 +10,7 @@
 
 EigenSolver::EigenSolver(const ThermalProblem& thermalProblem): thermalProblem(thermalProblem) {}
 EigenResult EigenSolver::solve(Grid2D<double>& grid, const HeatSource& source) const {
+
     // Grid dimensions
     const std::size_t nx = grid.getTotColumns();
     const std::size_t ny = grid.getTotRows();
@@ -21,6 +22,7 @@ EigenResult EigenSolver::solve(Grid2D<double>& grid, const HeatSource& source) c
     const double H = thermalProblem.getH();
     const double T_AMB = thermalProblem.getTAmb();
 
+    // Check physical parameters
     if (nx < 3 || ny < 3 ||
         K <= 0 || H <= 0 || L_X <= 0 || L_Y <= 0 ||
         !std::isfinite(K) || !std::isfinite(H) ||
@@ -140,8 +142,9 @@ EigenResult EigenSolver::solve(Grid2D<double>& grid, const HeatSource& source) c
             solution.setValue(i, j, temperatures[p]);
         }
     }
-    grid = solution;
 
+    // Return the object
+    grid = solution;
     return {
         solution,
         n,

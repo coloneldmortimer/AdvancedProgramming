@@ -6,6 +6,7 @@
 
 
 // SUPPORT FUNCTIONS -----------------------------------------------------------
+
 // Function to check coordinates
 static void checkCoordinates(double x, double y, const ThermalProblem& thermalProblem){
     const double L_X = thermalProblem.getLx();
@@ -28,20 +29,20 @@ UniformSource::UniformSource(double energy): energy(energy){
     }
 }
 
+// Uniform source initialization
 double UniformSource::value(double x, double y, const ThermalProblem& thermalProblem) const {
      checkCoordinates(x,y, thermalProblem);
      return energy;
 }
 
-// Hot spot source
-
+// Hot spot source initialization
 double HotSpotSource::value(double x, double y, const ThermalProblem& thermalProblem) const {
     checkCoordinates(x,y, thermalProblem);
     if (x>=0.60 && x<=1.00 && y>=0.35 && y<=0.65) {return 1200.0;}
     return 600.0;
 }
 
-// Manufactured source 
+// Manufactured source initialization
 double ManufacturedSource::value(double x, double y, const ThermalProblem& thermalProblem) const{
     const double L_X = thermalProblem.getLx();
     const double L_Y = thermalProblem.getLy();

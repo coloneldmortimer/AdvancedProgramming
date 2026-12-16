@@ -4,12 +4,14 @@
 void test_grid_and_3x3_analytical();
 void test_polymorphic_sources();
 void test_jacobi_and_manufactured();
+void test_eigen_3x3();
+void test_eigen_sparse_matrix();
 void test_validation_and_errors();
 
 int main(int argc, char* argv[]) {
 
     if (argc != 2) {
-        std::cerr << "Usage: tests <grid|sources|jacobi|validation>\n";
+        std::cerr << "Usage: tests <grid|sources|jacobi|eigen|validation>\n";
         return 1;
     }
 
@@ -24,6 +26,10 @@ int main(int argc, char* argv[]) {
         }
         else if (testName == "jacobi") {
             test_jacobi_and_manufactured();
+        }
+        else if (testName == "eigen") {
+            test_eigen_3x3();
+            test_eigen_sparse_matrix();
         }
         else if (testName == "validation") {
             test_validation_and_errors();
