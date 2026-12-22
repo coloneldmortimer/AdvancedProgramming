@@ -92,6 +92,12 @@ def parse_arguments():
         help="Display the temperature distribution"
     )
 
+    parser.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="Display solver execution times"
+    )
+
     return parser.parse_args()
 
 
@@ -103,14 +109,16 @@ def main():
 
     args = parse_arguments()
 
-    print("\n===================================")
-    print("       SOLAR PANEL THERMAL MODEL")
-    print("===================================")
+    print("==========================================")
+    print("          SOLAR PANEL THERMAL MODEL")
+    print("==========================================")
 
     print(f"Grid: {args.nx} x {args.ny}")
     print(f"Heat source: {args.source}")
-    print(f"Tolerance: {args.tolerance}")
-    print(f"Maximum iterations: {args.max_iterations}")
+    print(f"Solver: {args.solver}")
+    if(args.solver == "jacobi"):
+        print(f"Tolerance: {args.tolerance}")
+        print(f"Maximum iterations: {args.max_iterations}")
 
     # ----------------------------------------------
     # 1. Solve using C++
@@ -170,6 +178,36 @@ def main():
             title=f"Solar Panel Temperature - {args.source}",
             save_path="output/temperature_distribution.png"
         )
+
+    # ----------------------------------------------
+    # 4. Visualize solver benchmark
+    # ----------------------------------------------
+
+    if args.benchmark:
+
+        cpp_time = config["solver_time_ms"]
+        scipy_total_time = comparison_results["scipy_total_time_ms"]
+
+        print("\n==========================================")
+        print("             SOLVER BENCHMARK")
+        print("==========================================")
+
+        print("\nSolvers performances:")
+        print("-" * 58)
+        print(f"{'Solver':<38} {'Time':>18}")
+        print("-" * 58)
+
+        print(
+            f"{'C++ ' + args.solver:<36} "
+            f"{cpp_time:>18.0f} ms"
+        )
+        
+        print(
+            f"{'SciPy':<36} "
+            f"{scipy_total_time:18.0f} ms"
+        )
+
+        print("-" * 58)
 
     print("\nSimulation finished successfully.")
 

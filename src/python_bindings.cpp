@@ -1,7 +1,7 @@
-
 #include <cmath>
 #include <stdexcept>
 #include <string>
+#include <chrono>
 
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
@@ -79,6 +79,12 @@ py::tuple solvePython(
     // Declare relative residual error
     double relativeResidual;
 
+    // Declare solver execution time
+    double solverTimeMs = 0.0;
+
+    // Start measuring solver time
+    auto start = std::chrono::steady_clock::now();
+
     // Solve the matrix with the given solver (jacobi or eigen)
     if (solverType == "jacobi") {
 
@@ -108,6 +114,11 @@ py::tuple solvePython(
         );
     }
 
+    // Stop measuring solver time
+    auto end = std::chrono::steady_clock::now();
+
+    solverTimeMs = std::chrono::duration<double, std::milli>(end - start).count();
+
     // Create a numpy array with grid temperatures
     py::array_t<double> temperatures = gridToNumpy(grid);
 
@@ -129,6 +140,8 @@ py::tuple solvePython(
     configuration["T_max"] = maxInfo.value;
     configuration["x_max"] = maxInfo.x;
     configuration["y_max"] = maxInfo.y;
+
+    configuration["solver_time_ms"] = solverTimeMs;
 
     // Return the result
     return py::make_tuple(

@@ -1,6 +1,7 @@
 import numpy as np
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
+import time
 
 import solar_panel_py
 
@@ -123,12 +124,15 @@ def compare_solutions(
     # Assemble the discrete system with SciPy
     # --------------------------------------------------
 
+    assembly_start = time.perf_counter()
+
     thermal_problem = solar_panel_py.ThermalProblem()
     cpp_source = create_heat_source(source)
 
     A = lil_matrix((N, N), dtype=float)
     b = np.zeros(N)
 
+    # Build the sparse matrix
     for j in range(1, ny - 1):
         for i in range(1, nx - 1):
 
@@ -166,13 +170,32 @@ def compare_solutions(
             else:
                 b[row] += ay * T_amb
 
+    # Convert A to csr used by spsolve()
     A = A.tocsr()
+
+    assembly_end = time.perf_counter()
+
+    scipy_assembly_time_ms = (
+        assembly_end - assembly_start
+    ) * 1000
 
     # --------------------------------------------------
     # SciPy solution
     # --------------------------------------------------
 
+    solver_start = time.perf_counter()
+
     t_scipy = spsolve(A, b)
+
+    solver_end = time.perf_counter()
+
+    scipy_solver_time_ms = (
+        solver_end - solver_start
+    ) * 1000
+
+    scipy_total_time_ms = (
+        scipy_assembly_time_ms + scipy_solver_time_ms
+    )
 
     if not np.all(np.isfinite(t_scipy)):
         raise RuntimeError("SciPy solver returned non-finite values.")
@@ -216,6 +239,9 @@ def compare_solutions(
         "scipy_relative_residual": relative_residual_scipy,
         "tolerance": tolerance,
         "max_iterations": max_iterations,
+        "scipy_assembly_time_ms": scipy_assembly_time_ms,
+        "scipy_solver_time_ms": scipy_solver_time_ms,
+        "scipy_total_time_ms": scipy_total_time_ms,
     }
 
     print("\n==========================================")
