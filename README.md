@@ -38,11 +38,13 @@ Develop a C++ program for computing the steady-state temperature of a simplified
 
 ### Template Design (`Grid2D<T>`)
 
-`Grid2D<T>` stores the complete $N_x \times N_y$ grid ($N_x \ge 3$, $N_y \ge 3$) in a flat row-major `std::vector<T>` (`index(i, j) = j * nx + i`), centralizing bounds checking, coordinate conversions ($x_i = L_x \frac{i}{N_x - 1}$, $y_j = L_y \frac{j}{N_y - 1}$), and element access in a single class template. Explicit instantiations (`Grid2D<double>` and `Grid2D<std::size_t>`) avoid duplicating container logic across data types.
+`Grid2D<T>` stores the complete $N_x \times N_y$ grid ($N_x \ge 3$, $N_y \ge 3$) in a flat row-major `std::vector<T>` (`index(i, j) = j * nx + i`), centralizing bounds checking, coordinate conversions, and element access in a single class template.
+Explicit instantiations (`Grid2D<double>` and `Grid2D<std::size_t>`) avoid duplicating container logic across data types.
 
 ### Dynamic Polymorphism (`HeatSource`)
 
-`HeatSource` defines a virtual destructor and `virtual double value(double x, double y, const ThermalProblem& thermalProblem) const = 0`. Three concrete sources derive from it and are selected at run time through `std::unique_ptr<HeatSource>` (`createSource`):
+`HeatSource` defines a virtual destructor and `virtual double value(double x, double y, const ThermalProblem& thermalProblem) const = 0`.
+Three concrete sources derive from it and are selected at run time through `std::unique_ptr<HeatSource>` (`createSource`):
 
 - `UniformSource`: constant $600\text{ W/m}^2$ source.
 - `HotSpotSource`: $1200\text{ W/m}^2$ inside $[0.60, 1.00] \times [0.35, 0.65]\text{ m}$, $600\text{ W/m}^2$ elsewhere.
@@ -50,8 +52,18 @@ Develop a C++ program for computing the steady-state temperature of a simplified
 
 ### Solvers (`JacobiSolver` & `EigenSolver`)
 
-- **`JacobiSolver`**: Uses two full `Grid2D<double>` buffers (`oldGrid` and `newGrid`) swapped each sweep, stopping when $d = \max_{i,j}|T^{(k+1)}_{i,j} - T^{(k)}_{i,j}| \le \text{tolerance}$ or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iterations`, and final $d$).
-- **`EigenSolver`**: Assembles the $(N_x - 2)(N_y - 2)$ interior five-point finite-difference system into `Eigen::SparseMatrix<double>` via `Eigen::Triplet<double>`, solves it directly with `Eigen::SparseLU` (verifying `solver.info() == Eigen::Success` after factorization and solve, plus `allFinite()`), and returns `EigenResult` with `unknowns`, `nonZeros`, and the relative residual $\|b - A t\|_2 / \|b\|_2$.
+- **`JacobiSolver`**: Uses two full `Grid2D<double>` buffers (`oldGrid` and `newGrid`) swapped each sweep, stopping when:
+
+$$
+d = \max_{i,j}|T^{(k+1)}_{i,j} - T^{(k)}_{i,j}| \le \text{tolerance}
+$$
+
+or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iterations`, and final $d$).
+- **`EigenSolver`**: Assembles the $(N_x - 2)(N_y - 2)$ interior five-point finite-difference system into `Eigen::SparseMatrix<double>` via `Eigen::Triplet<double>`, solves it directly with `Eigen::SparseLU` (verifying `solver.info() == Eigen::Success` after factorization and solve, plus `allFinite()`), and returns `EigenResult` with `unknowns`, `nonZeros`, and the relative residual:
+
+$$
+\frac{\Vert b - A t \Vert_2}{\Vert b \Vert_2}
+$$
 
 ### Python Bindings (`solar_panel_py`)
 
@@ -139,7 +151,7 @@ Run the $33 \times 21$ manufactured-solution comparison against SciPy (`spsolve`
 python3 python/solar_panel.py --nx 33 --ny 21 --source manufactured --solver eigen --compare
 ```
 
-To also display and save the temperature heatmap to `output/temperature_distribution.png`, add `--plot`.
+Add `--plot` to also display and save the temperature heatmap to `output/temperature_distribution.png` or add `--benchmark` to display solvers time performances.
 
 ---
 
@@ -151,7 +163,7 @@ On the $33 \times 21$ grid ($589$ interior unknowns, $2845$ matrix nonzeros) wit
 
 | Metric | Value |
 | :--- | :--- |
-| Relative solution difference ($d_{\text{rel}} = \|t_{\text{C++}} - t_{\text{SciPy}}\|_2 / \|t_{\text{SciPy}}\|_2$) | `6.9214794362e-16` |
+| Relative difference $\left(d_{\mathrm{rel}} = \frac{\Vert t_{\mathrm{C++}} - t_{\mathrm{SciPy}}\Vert_2}{\Vert t_{\mathrm{SciPy}}\Vert_2}\right)$ | `6.9214794362e-16` |
 | Maximum absolute difference | `5.6843418861e-13 K` |
 | C++ relative residual | `1.3714818082e-15` |
 | SciPy relative residual | `1.2977716608e-15` |
