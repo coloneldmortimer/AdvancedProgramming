@@ -163,7 +163,7 @@ On the $33 \times 21$ grid ($589$ interior unknowns, $2845$ matrix nonzeros) wit
 
 | Metric | Value |
 | :--- | :--- |
-| Relative difference \($d_{\mathrm{rel}} = \frac{\Vert t_{\mathrm{C++}} - t_{\mathrm{SciPy}}\Vert_2}{\Vert t_{\mathrm{SciPy}}\Vert_2}$\) | `6.9214794362e-16` |
+| Relative difference $\left(d_{\mathrm{rel}} = \frac{\Vert t_{\mathrm{C++}} - t_{\mathrm{SciPy}}\Vert_2}{\Vert t_{\mathrm{SciPy}}\Vert_2}\right)$ | `6.9214794362e-16` |
 | Maximum absolute difference | `5.6843418861e-13 K` |
 | C++ relative residual | `1.3714818082e-15` |
 | SciPy relative residual | `1.2977716608e-15` |
