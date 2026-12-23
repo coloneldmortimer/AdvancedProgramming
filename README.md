@@ -53,11 +53,14 @@ Three concrete sources derive from it and are selected at run time through `std:
 ### Solvers (`JacobiSolver` & `EigenSolver`)
 
 - **`JacobiSolver`**: Uses two full `Grid2D<double>` buffers (`oldGrid` and `newGrid`) swapped each sweep, stopping when:
+
 $$
 d = \max_{i,j}|T^{(k+1)}_{i,j} - T^{(k)}_{i,j}| \le \text{tolerance}
 $$
+
 or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iterations`, and final $d$).
 - **`EigenSolver`**: Assembles the $(N_x - 2)(N_y - 2)$ interior five-point finite-difference system into `Eigen::SparseMatrix<double>` via `Eigen::Triplet<double>`, solves it directly with `Eigen::SparseLU` (verifying `solver.info() == Eigen::Success` after factorization and solve, plus `allFinite()`), and returns `EigenResult` with `unknowns`, `nonZeros`, and the relative residual:
+
 $$
 {\lVert b - A t \rVert}_2 / {\lVert b \rVert}_2
 $$.
@@ -148,7 +151,7 @@ Run the $33 \times 21$ manufactured-solution comparison against SciPy (`spsolve`
 python3 python/solar_panel.py --nx 33 --ny 21 --source manufactured --solver eigen --compare
 ```
 
-To also display and save the temperature heatmap to `output/temperature_distribution.png`, add `--plot`.
+Add `--plot` to also display and save the temperature heatmap to `output/temperature_distribution.png` and add `--benchmark` to display solvers time performances.
 
 ---
 
@@ -160,7 +163,7 @@ On the $33 \times 21$ grid ($589$ interior unknowns, $2845$ matrix nonzeros) wit
 
 | Metric | Value |
 | :--- | :--- |
-| Relative solution difference ($d_{\text{rel}} = {\lVert t_{\text{C++}} - t_{\text{SciPy}}\rVert}_2 / {\lVert t_{\text{SciPy}}\rVert}_2$) | `6.9214794362e-16` |
+| Relative solution difference ($d_{\mathrm{rel}} = \frac{\|t_{\mathrm{C++}} - t_{\mathrm{SciPy}}\|_2}{\|t_{\mathrm{SciPy}}\|_2}$) | `6.9214794362e-16` |
 | Maximum absolute difference | `5.6843418861e-13 K` |
 | C++ relative residual | `1.3714818082e-15` |
 | SciPy relative residual | `1.2977716608e-15` |
