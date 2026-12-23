@@ -62,7 +62,7 @@ or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iteratio
 - **`EigenSolver`**: Assembles the $(N_x - 2)(N_y - 2)$ interior five-point finite-difference system into `Eigen::SparseMatrix<double>` via `Eigen::Triplet<double>`, solves it directly with `Eigen::SparseLU` (verifying `solver.info() == Eigen::Success` after factorization and solve, plus `allFinite()`), and returns `EigenResult` with `unknowns`, `nonZeros`, and the relative residual:
 
 $$
-\lVert b - A t \rVert_2 / \lVert b \rVert_2
+\frac{\Vert b - A t \Vert_2}{\Vert b \Vert_2}
 $$.
 
 ### Python Bindings (`solar_panel_py`)
