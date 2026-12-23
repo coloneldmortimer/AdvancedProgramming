@@ -63,7 +63,7 @@ or at `maxIterations`, and returning `SolverResult` (`converged` flag, `iteratio
 
 $$
 \frac{\Vert b - A t \Vert_2}{\Vert b \Vert_2}
-$$.
+$$
 
 ### Python Bindings (`solar_panel_py`)
 
